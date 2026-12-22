@@ -46,7 +46,7 @@ class StarterActivity : SubpageActivity() {
             LaunchedEffect(state.started) {
                 if (state.started) {
                     delay(3000)
-                    if (!isFinishing) finish()
+                    if (!isFinishing) returnToParent()
                 }
             }
             Page(stringResource(R.string.ms_start_service), ::returnToParent) {

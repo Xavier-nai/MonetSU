@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 
 class RequestPermissionActivity : LocalizedActivity() {
     private var sent = false
+    private var dialog: DialogMotion? = null
     private fun decide(allow:Boolean, once:Boolean=true) {
         if (sent) return
         sent = true
@@ -33,7 +34,7 @@ class RequestPermissionActivity : LocalizedActivity() {
             MonetSU.dispatchPermissionConfirmationResult(intent.getIntExtra("uid",-1),
                 intent.getIntExtra("pid",-1),intent.getIntExtra("requestCode",-1),data)
         }
-        finish()
+        dialog?.close() ?: finish()
     }
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,23 +48,25 @@ class RequestPermissionActivity : LocalizedActivity() {
             if(!MonetSU.pingBinder()) { finish(); return@launch }
             val mode = runCatching { if (MonetSU.getUid()==0) "Root" else "ADB" }.getOrElse { finish(); return@launch }
             val name = runCatching { ai.loadLabel(packageManager).toString().lineSequence().first().take(60) }.getOrDefault(ai.packageName)
+            val motion = DialogMotion().also { dialog = it }
             setContentView(ComposeView(this@RequestPermissionActivity).apply {
                 filterTouchesWhenObscured = true
                 setContent {
-                    val entrance = rememberDialogEntrance()
-                    GlassPanel(
-                        Modifier.padding(vertical = 12.dp).dialogEntrance(entrance),
-                        opaque = true
-                    ) {
-                        Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
-                            verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                            Label("MonetSU",15,accent(),FontWeight.SemiBold)
-                            Label(stringResource(R.string.ms_allow_request, name),21,weight=FontWeight.Bold,lines=3)
-                            Label(ai.packageName,13,muted())
-                            Label(stringResource(R.string.ms_allow_details, mode),15)
-                            Action(stringResource(R.string.ms_allow_always),Modifier.fillMaxWidth(),true) { decide(true,false) }
-                            Action(stringResource(R.string.ms_allow_once),Modifier.fillMaxWidth()) { decide(true) }
-                            Action(stringResource(R.string.ms_deny),Modifier.fillMaxWidth()) { decide(false) }
+                    DialogFrame(motion, ::finish, window = window) {
+                        GlassPanel(
+                            Modifier.padding(vertical = 12.dp),
+                            opaque = true
+                        ) {
+                            Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
+                                verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                                Label("MonetSU",15,accent(),FontWeight.SemiBold)
+                                Label(stringResource(R.string.ms_allow_request, name),21,weight=FontWeight.Bold,lines=3)
+                                Label(ai.packageName,13,muted())
+                                Label(stringResource(R.string.ms_allow_details, mode),15)
+                                Action(stringResource(R.string.ms_allow_always),Modifier.fillMaxWidth(),true) { decide(true,false) }
+                                Action(stringResource(R.string.ms_allow_once),Modifier.fillMaxWidth()) { decide(true) }
+                                Action(stringResource(R.string.ms_deny),Modifier.fillMaxWidth()) { decide(false) }
+                            }
                         }
                     }
                 }

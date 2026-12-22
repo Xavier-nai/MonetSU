@@ -11,13 +11,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.lifecycleScope
 import com.monetcarlos.monetsu.manager.Action
 import com.monetcarlos.monetsu.manager.GlassPanel
 import com.monetcarlos.monetsu.manager.Label
-import com.monetcarlos.monetsu.manager.dialogEntrance
-import com.monetcarlos.monetsu.manager.rememberDialogEntrance
+import com.monetcarlos.monetsu.manager.AnimatedGlassDialog
 import com.monetcarlos.monetsu.manager.SubpageActivity
 import com.monetcarlos.monetsu.manager.R
 import kotlinx.coroutines.Dispatchers
@@ -70,9 +68,8 @@ abstract class LogExportActivity : SubpageActivity() {
 
 @Composable
 internal fun ClearLogDialog(onDismiss: () -> Unit, onClear: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss) {
-        val entrance = rememberDialogEntrance()
-        GlassPanel(Modifier.padding(vertical = 12.dp).dialogEntrance(entrance)) {
+    AnimatedGlassDialog(onDismiss) { motion ->
+        GlassPanel(Modifier.padding(vertical = 12.dp)) {
             Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -80,10 +77,9 @@ internal fun ClearLogDialog(onDismiss: () -> Unit, onClear: () -> Unit) {
                 Label(stringResource(R.string.ms_clear_logs_title), 20, weight = FontWeight.SemiBold)
                 Label(stringResource(R.string.ms_clear_logs_detail), 15)
                 Action(stringResource(R.string.ms_clear_logs), Modifier.fillMaxWidth(), danger = true) {
-                    onDismiss()
-                    onClear()
+                    motion.closeThen(onClear)
                 }
-                Action(stringResource(R.string.ms_close), Modifier.fillMaxWidth(), click = onDismiss)
+                Action(stringResource(R.string.ms_close), Modifier.fillMaxWidth(), click = motion::close)
             }
         }
     }

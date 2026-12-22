@@ -21,7 +21,6 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.*
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.*
@@ -32,9 +31,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.pluralStringResource
@@ -177,7 +174,7 @@ private class DetailPage(
     val sheet: Sheet,
     val document: String?,
     val replacesDialog: Boolean,
-    val back: BackMotion,
+    val back: DialogMotion,
     val app: Client?,
 )
 
@@ -192,6 +189,7 @@ private data class RunningService(val uid: Int, val apiVersion: Int, val apiPatc
 
 class MainActivity : LocalizedActivity() {
     private var tab by mutableIntStateOf(0)
+    private var toolTab by mutableIntStateOf(3)
     private var hiddenDockTabs by mutableStateOf(emptySet<String>())
     private var firstOpenedAt = 0L
     private var cacheUsage by mutableStateOf<AppCache.Scan?>(null)
@@ -241,6 +239,7 @@ class MainActivity : LocalizedActivity() {
     private var compatInstalling by mutableStateOf(false)
     private var compatCanInstall by mutableStateOf(false)
     private var detailPage by mutableStateOf<DetailPage?>(null)
+    private var queuedPage by mutableStateOf<DetailPage?>(null)
     private var service by mutableStateOf<RunningService?>(null)
     private var clients by mutableStateOf<List<Client>>(emptyList())
     private var clientLoadError by mutableStateOf<Int?>(null)
@@ -369,6 +368,8 @@ class MainActivity : LocalizedActivity() {
         super.onCreate(state)
         enableEdgeToEdge()
         tab = state?.getInt("tab") ?: 0
+        if (tab == 4) tab = DockTab.TOOLS.page
+        toolTab = state?.getInt("toolTab") ?: if (state?.getInt("tab") == 4) 4 else 3
         val preferences = MonetSUSettings.getPreferences()
         hiddenDockTabs = preferences.getStringSet(HIDDEN_DOCK_TABS_KEY, null).orEmpty().toSet()
         firstOpenedAt = preferences.getLong(FIRST_OPENED_AT_KEY, 0L)
@@ -395,7 +396,7 @@ class MainActivity : LocalizedActivity() {
             }
         }
         setContentView(ComposeView(this).apply { setContent {
-            CompositionLocalProvider(LocalGlassHdr provides hdr) { Screen() }
+            CompositionLocalProvider(LocalGlassHdr provides hdr) { PageUnderlay(taskId) { Screen() } }
         } })
         MonetSU.addBinderReceivedListenerSticky(connected)
         MonetSU.addBinderDeadListener(disconnected)
@@ -419,7 +420,11 @@ class MainActivity : LocalizedActivity() {
             LauncherDestination.CRASH_LOG -> startActivity(Intent(this, CrashLogActivity::class.java))
         }
     }
-    override fun onSaveInstanceState(state:Bundle) { state.putInt("tab",tab); super.onSaveInstanceState(state) }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("tab", tab)
+        outState.putInt("toolTab", toolTab)
+        super.onSaveInstanceState(outState)
+    }
     override fun onResume() {
         super.onResume()
         shizukuCompatState = ShizukuCompat.state(this)
@@ -433,7 +438,7 @@ class MainActivity : LocalizedActivity() {
     }
     override fun onStop() { hdr.stop(); super.onStop() }
     override fun onDestroy() {
-        detailPage?.back?.dispose()
+        detailPage?.back?.remove()
         MonetSUSettings.getPreferences().unregisterOnSharedPreferenceChangeListener(iconPreferenceListener)
         MonetSU.removeBinderReceivedListener(connected)
         MonetSU.removeBinderDeadListener(disconnected)
@@ -447,7 +452,7 @@ class MainActivity : LocalizedActivity() {
         val lists = titles.map { rememberLazyListState() }
         val shellAvailable = service?.uid == SHELL_UID
         val dockTabs = remember(hiddenDockTabs, tab) {
-            DockTab.entries.filter { it == DockTab.SETTINGS || it.page == tab || (it == DockTab.TOOLS && tab == 4) || it.name !in hiddenDockTabs }
+            DockTab.entries.filter { it == DockTab.SETTINGS || it.page == tab || it.name !in hiddenDockTabs }
         }
         LaunchedEffect(tab) {
             if (tab == DockTab.SETTINGS.page && !cacheClearing) {
@@ -481,7 +486,7 @@ class MainActivity : LocalizedActivity() {
                 else Modifier.fillMaxSize().semantics { hideFromAccessibility() }) {
                 ScrollViewport(
                     dock = {
-                        Dock(if (tab == 4) DockTab.TOOLS.page else tab, dockTabs, {
+                        Dock(tab, dockTabs, {
                             tab = it
                             if (it != DockTab.APPS.page) selection = null
                         },
@@ -491,6 +496,38 @@ class MainActivity : LocalizedActivity() {
                     }
                 ) { top, bottom ->
                     Crossfade(tab, label = "tabs") { page ->
+                        if (page == DockTab.TOOLS.page) {
+                            // Keep the lens and title mounted while only the list changes.
+                            Column(
+                                Modifier.fillMaxSize().padding(top = top + 18.dp),
+                                verticalArrangement = Arrangement.spacedBy(15.dp)
+                            ) {
+                                Label(stringResource(R.string.ms_dock_tools), 34, weight = FontWeight.Bold,
+                                    modifier = Modifier.padding(start = 21.dp, bottom = 3.dp), lines = 1)
+                                Box(Modifier.padding(horizontal = 17.dp)) {
+                                    SegmentedOptions(
+                                        options = listOf(3, 4),
+                                        selection = toolTab,
+                                        label = { stringResource(if (it == 3) R.string.ms_tools_addons_tab else R.string.ms_tools_terminal) },
+                                        onSelect = { toolTab = it }
+                                    )
+                                }
+                                SegmentContent(toolTab, Modifier.weight(1f)) { tool ->
+                                    LazyColumn(
+                                        Modifier.fillMaxSize(), state = lists[tool],
+                                        contentPadding = PaddingValues(start = 17.dp, end = 17.dp, bottom = bottom),
+                                        verticalArrangement = Arrangement.spacedBy(15.dp)
+                                    ) {
+                                        if (tool == 3) with(tools) {
+                                            Modules(shellAvailable) {
+                                                modulePicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+                                            }
+                                        } else item { tools.Terminal(shellAvailable) }
+                                    }
+                                }
+                            }
+                            return@Crossfade
+                        }
                         LazyColumn(
                             Modifier.fillMaxSize(), state = lists[page],
                             contentPadding = PaddingValues(start = 17.dp, top = top + 18.dp, end = 17.dp, bottom = bottom),
@@ -518,33 +555,17 @@ class MainActivity : LocalizedActivity() {
                                     }
                                 }
                             }
-                            if (page == 3 || page == 4) {
-                                item {
-                                    SegmentedOptions(
-                                        options = listOf(3, 4),
-                                        selection = page,
-                                        label = { stringResource(if (it == 3) R.string.ms_tools_addons_tab else R.string.ms_tools_terminal) },
-                                        onSelect = { tab = it }
-                                    )
-                                }
-                            }
                             when (page) {
                                 0 -> item { Home() }
                                 1 -> apps()
                                 2 -> item { Preferences() }
-                                3 -> with(tools) {
-                                    Modules(shellAvailable) {
-                                        modulePicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
-                                    }
-                                }
-                                4 -> item { tools.Terminal(shellAvailable) }
                             }
                         }
                     }
                 }
             }
             if (detail != null) key(detail) { Detail(detail) }
-            if (tab == 3 && detail == null) tools.ModuleDetails(shellAvailable)
+            if (tab == DockTab.TOOLS.page && toolTab == 3 && detail == null) tools.ModuleDetails(shellAvailable)
         }
     }
 
@@ -735,8 +756,9 @@ class MainActivity : LocalizedActivity() {
         if (!serviceRunning) Label(stringResource(R.string.ms_wireless_hint), 15, muted())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Action(stringResource(R.string.ms_pair), Modifier.weight(1f)) {
-                dismissSheet()
-                startActivity(Intent(this@MainActivity, AdbPairingTutorialActivity::class.java))
+                afterSheetClosed {
+                    startActivity(Intent(this@MainActivity, AdbPairingTutorialActivity::class.java))
+                }
             }
             val action = if (serviceRunning) R.string.ms_restart else R.string.ms_start
             Action(stringResource(action), Modifier.weight(1f), true) {
@@ -745,10 +767,11 @@ class MainActivity : LocalizedActivity() {
         }
         if (!serviceRunning && offline != null) {
             Action(stringResource(R.string.ms_offline_start), Modifier.fillMaxWidth()) {
-                dismissSheet()
-                startActivity(Intent(this@MainActivity, StarterActivity::class.java)
-                    .putExtra(StarterActivity.EXTRA_IS_ROOT, false)
-                    .putExtra(StarterActivity.EXTRA_OFFLINE, true))
+                afterSheetClosed {
+                    startActivity(Intent(this@MainActivity, StarterActivity::class.java)
+                        .putExtra(StarterActivity.EXTRA_IS_ROOT, false)
+                        .putExtra(StarterActivity.EXTRA_OFFLINE, true))
+                }
             }
         }
     }
@@ -1431,23 +1454,39 @@ class MainActivity : LocalizedActivity() {
     }
 
     private fun openSheet(sheet: Sheet, document: String? = null, app: Client? = null) {
-        val replacesDialog = detailPage != null
-        detailPage?.back?.dispose()
-        // Register as soon as the dialog opens, including a swipe before its first frame.
-        val back = BackMotion(animateEntrance = true) {
-            if (document == null) dismissSheet() else openSheet(sheet)
+        val current = detailPage
+        val next = DetailPage(sheet, document, current != null, DialogMotion(), app)
+        if (current == null) presentSheet(next) else {
+            queuedPage = next
+            current.back.close()
         }
-        detailPage = DetailPage(sheet, document, replacesDialog, back, app)
-        onBackPressedDispatcher.addCallback(this, back)
+    }
+
+    private fun presentSheet(page: DetailPage) {
+        detailPage = page
+        onBackPressedDispatcher.addCallback(this, page.back)
     }
 
     private fun dismissSheet() {
-        if (detailPage?.sheet == Sheet.APP_ICON_PIN) {
+        detailPage?.back?.close()
+    }
+
+    private fun afterSheetClosed(action: () -> Unit) {
+        detailPage?.back?.closeThen(action) ?: action()
+    }
+
+    private fun releaseSheet(page: DetailPage) {
+        if (detailPage !== page) return
+        if (page.sheet == Sheet.APP_ICON_PIN) {
             shortcutPhoto = null
             shortcutPinRequested = false
         }
-        detailPage?.back?.dispose()
+        page.back.remove()
         detailPage = null
+        val next = queuedPage
+        queuedPage = null
+        if (next != null) presentSheet(next)
+        else if (page.document != null) presentSheet(DetailPage(page.sheet, null, true, DialogMotion(), null))
     }
 
     private fun chooseShortcutPhoto() {
@@ -1455,8 +1494,9 @@ class MainActivity : LocalizedActivity() {
             if (detailPage?.sheet != Sheet.APP_ICON_PIN) openSheet(Sheet.APP_ICON_PIN)
             return
         }
-        dismissSheet()
-        pickIcon.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        afterSheetClosed {
+            pickIcon.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
     }
 
     private fun requestShortcutIcon(photo: Bitmap) {
@@ -1483,10 +1523,11 @@ class MainActivity : LocalizedActivity() {
     }
 
     private fun launchWirelessStarter(replaceRunning: Boolean) {
-        dismissSheet()
-        startActivity(Intent(this, StarterActivity::class.java)
-            .putExtra(StarterActivity.EXTRA_IS_ROOT, false)
-            .putExtra(StarterActivity.EXTRA_REPLACE_RUNNING, replaceRunning))
+        afterSheetClosed {
+            startActivity(Intent(this, StarterActivity::class.java)
+                .putExtra(StarterActivity.EXTRA_IS_ROOT, false)
+                .putExtra(StarterActivity.EXTRA_REPLACE_RUNNING, replaceRunning))
+        }
     }
 
     private fun developerOptions() {
@@ -1497,35 +1538,15 @@ class MainActivity : LocalizedActivity() {
     @Composable private fun Detail(page: DetailPage) {
         val current = page.sheet
         val document = page.document
-        val detailBack = page.back
-        LaunchedEffect(detailBack) { detailBack.enter() }
-        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
-        val close = { detailBack.close(if (rtl) -1f else 1f) }
+        val close = page.back::close
         val surface = paper()
         val scroll = rememberScrollState()
-        Box(Modifier.fillMaxSize()) {
-            Box(Modifier.matchParentSize()
-                .drawBehind {
-                    val dim = if (page.replacesDialog) 1f else detailBack.entrance
-                    val opacity = .32f * dim * if (document != null) 1f else (1f - detailBack.progress)
-                    drawRect(Color.Black, alpha = opacity)
-                }
-                .clickable(remember { MutableInteractionSource() }, indication = null, onClick = close)
-                .semantics { hideFromAccessibility() })
+        DialogFrame(page.back, { releaseSheet(page) },
+            replacesDialog = page.replacesDialog, keepDim = document != null || queuedPage != null) {
             GlassPanel(
-                Modifier.align(Alignment.Center).systemBarsPadding().imePadding()
+                Modifier.systemBarsPadding().imePadding()
                     .padding(horizontal = 18.dp, vertical = 12.dp)
-                    .widthIn(max = 480.dp).fillMaxWidth().graphicsLayer {
-                        val progress = detailBack.progress
-                        applyDialogEntrance(detailBack.entrance)
-                        translationX = 22.dp.toPx() * detailBack.offset
-                        scaleX *= 1f - .08f * progress
-                        scaleY = scaleX
-                        alpha *= 1f - ((progress - .65f) / .35f).coerceIn(0f, 1f)
-                    }
-                    .pointerInput(Unit) {
-                        awaitPointerEventScope { while (true) awaitPointerEvent() }
-                    },
+                    .widthIn(max = 480.dp).fillMaxWidth().blockTouches(),
                 alert = when (current) {
                     Sheet.LICENSES, Sheet.ABOUT, Sheet.UPDATES, Sheet.AUTHORIZATION_DIAGNOSTICS -> false
                     else -> true
@@ -1651,17 +1672,19 @@ class MainActivity : LocalizedActivity() {
                             Appearance.entries, appearance,
                             label = { stringResource(it.label) }
                         ) { option ->
-                            dismissSheet()
-                            if (option != appearance) {
-                                appearance = option
-                                MonetSUSettings.setNightMode(this@MainActivity, option.nightMode)
+                            page.back.closeThen {
+                                if (option != appearance) {
+                                    appearance = option
+                                    MonetSUSettings.setNightMode(this@MainActivity, option.nightMode)
+                                }
                             }
                         }
                         Sheet.LANGUAGE -> {
                             val current = AppLanguage.current(this@MainActivity)
                             ChoiceOptions(AppLanguage.entries, current, { it.displayName(stringResource(R.string.ms_follow_system)) }) { option ->
-                                dismissSheet()
-                                if (option != current) option.applyTo(this@MainActivity)
+                                page.back.closeThen {
+                                    if (option != current) option.applyTo(this@MainActivity)
+                                }
                             }
                         }
                         Sheet.SERVICE_SUBJECT_GENDER -> ChoiceOptions(
@@ -1720,10 +1743,11 @@ class MainActivity : LocalizedActivity() {
                         Sheet.ROOT -> {
                             Label(stringResource(R.string.ms_root_details),15,muted())
                             Action(stringResource(R.string.ms_continue_start),Modifier.fillMaxWidth(),true) {
-                                dismissSheet()
-                                startActivity(Intent(this@MainActivity, StarterActivity::class.java)
-                                    .putExtra(StarterActivity.EXTRA_IS_ROOT, true)
-                                    .putExtra(StarterActivity.EXTRA_REPLACE_RUNNING, service != null))
+                                afterSheetClosed {
+                                    startActivity(Intent(this@MainActivity, StarterActivity::class.java)
+                                        .putExtra(StarterActivity.EXTRA_IS_ROOT, true)
+                                        .putExtra(StarterActivity.EXTRA_REPLACE_RUNNING, service != null))
+                                }
                             }
                         }
                         Sheet.STARTUP_OPTIONS -> {

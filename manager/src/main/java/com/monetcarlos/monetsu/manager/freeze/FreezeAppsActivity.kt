@@ -31,7 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.lifecycleScope
 import com.monetcarlos.monetsu.MonetSU
 import com.monetcarlos.monetsu.manager.*
@@ -216,9 +215,8 @@ class FreezeAppsActivity : SubpageActivity() {
             }
         }
         if (showStatusFilter) {
-            Dialog(onDismissRequest = { showStatusFilter = false }) {
-                val entrance = rememberDialogEntrance()
-                GlassPanel(Modifier.dialogEntrance(entrance)) {
+            AnimatedGlassDialog({ showStatusFilter = false }) { motion ->
+                GlassPanel() {
                     Column(
                         Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(15.dp),
@@ -229,11 +227,9 @@ class FreezeAppsActivity : SubpageActivity() {
                                 status = option
                                 selected = emptySet()
                             }
-                            showStatusFilter = false
+                            motion.close()
                         }
-                        Action(stringResource(R.string.ms_close), Modifier.fillMaxWidth()) {
-                            showStatusFilter = false
-                        }
+                        Action(stringResource(R.string.ms_close), Modifier.fillMaxWidth(), click = motion::close)
                     }
                 }
             }
@@ -286,9 +282,8 @@ private fun FreezeInput(value: String, hint: String, keyboard: KeyboardType, onV
 private fun FreezeConfirmation(apps: List<FreezeApp>, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     val code = remember(apps) { Random.nextInt(1_000, 10_000).toString() }
     var input by remember(code) { mutableStateOf("") }
-    Dialog(onDismissRequest = onDismiss) {
-        val entrance = rememberDialogEntrance()
-        GlassPanel(Modifier.dialogEntrance(entrance)) {
+    AnimatedGlassDialog(onDismiss) { motion ->
+        GlassPanel() {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Label(stringResource(R.string.ms_freeze_confirm), 20, weight = FontWeight.SemiBold)
                 Column(Modifier.heightIn(max = 112.dp).verticalScroll(rememberScrollState())) {
@@ -300,9 +295,9 @@ private fun FreezeConfirmation(apps: List<FreezeApp>, onDismiss: () -> Unit, onC
                 }
                 if (input == code) {
                     Action(stringResource(R.string.ms_freeze_selected, apps.size), Modifier.fillMaxWidth(), danger = true,
-                        click = onConfirm)
+                        click = { motion.closeThen(onConfirm) })
                 }
-                Action(stringResource(R.string.ms_close), Modifier.fillMaxWidth(), click = onDismiss)
+                Action(stringResource(R.string.ms_close), Modifier.fillMaxWidth(), click = motion::close)
             }
         }
     }

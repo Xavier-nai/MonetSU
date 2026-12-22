@@ -25,7 +25,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import com.monetcarlos.monetsu.manager.*
 import com.monetcarlos.monetsu.manager.R
 import kotlinx.coroutines.CancellationException
@@ -115,27 +114,29 @@ internal class ToolsPanels(private val context: Context, private val scope: Coro
         var currentCode by remember(module.id) { mutableStateOf<Pair<String, String>?>(null) }
         val isRunning = moduleId == module.id && moduleProcess.active
         when {
-            remove -> ModuleDialog(stringResource(R.string.ms_tools_remove_title, module.name), { remove = false }) {
+            remove -> ModuleDialog(stringResource(R.string.ms_tools_remove_title, module.name), { remove = false }) { motion ->
                 Action(stringResource(R.string.ms_tools_uninstall), Modifier.fillMaxWidth(), danger = true) {
-                    remove = false
-                    changeModules {
-                        check(store.uninstall(module))
-                        if (moduleId == module.id) {
-                            moduleId = null
-                            moduleProcess.clear()
+                    motion.closeThen {
+                        changeModules {
+                            check(store.uninstall(module))
+                            if (moduleId == module.id) {
+                                moduleId = null
+                                moduleProcess.clear()
+                            }
+                            modules = store.list()
+                            selectedModule = null
                         }
-                        modules = store.list()
-                        selectedModule = null
                     }
                 }
             }
-            script != null -> ModuleDialog(module.name, { script = null }) {
+            script != null -> ModuleDialog(module.name, { script = null }) { motion ->
                 Label(stringResource(R.string.ms_tools_script_confirm), 14, muted())
                 ConsoleText(checkNotNull(script), 160)
                 Action(stringResource(R.string.ms_start), Modifier.fillMaxWidth(), primary = true) {
                     val command = checkNotNull(script)
-                    script = null
-                    if (moduleProcess.start(command)) moduleId = module.id else showMessage(R.string.ms_tools_need_adb)
+                    motion.closeThen {
+                        if (moduleProcess.start(command)) moduleId = module.id else showMessage(R.string.ms_tools_need_adb)
+                    }
                 }
             }
             currentCode != null -> {
@@ -147,32 +148,45 @@ internal class ToolsPanels(private val context: Context, private val scope: Coro
                     }
                 }
             }
-            codeFiles != null -> ModuleDialog(stringResource(R.string.ms_tools_view_code), { codeFiles = null }) {
+            codeFiles != null -> ModuleDialog(stringResource(R.string.ms_tools_view_code), { codeFiles = null }) { motion ->
                 Column {
                     checkNotNull(codeFiles).forEach { path ->
-                        Line(path) { changeModules { currentCode = path to store.source(module, path) } }
+                        Line(path) {
+                            changeModules {
+                                val source = store.source(module, path)
+                                motion.replaceWith { currentCode = path to source }
+                            }
+                        }
                     }
                 }
             }
-            else -> ModuleDialog(module.name, { selectedModule = null }) {
+            else -> ModuleDialog(module.name, { selectedModule = null }) { motion ->
                 Label(module.id, 13, muted())
                 val details = moduleMetadata(module)
                 if (details.isNotEmpty()) Label(details, 13, muted())
                 if (module.description.isNotBlank()) Label(module.description, 14, muted())
                 if (!busy) {
                     Action(stringResource(R.string.ms_tools_view_code), Modifier.fillMaxWidth()) {
-                        changeModules { codeFiles = store.codeFiles(module) }
+                        changeModules {
+                            val files = store.codeFiles(module)
+                            motion.replaceWith { codeFiles = files }
+                        }
                     }
                 }
                 if (isRunning) {
                     Action(stringResource(R.string.ms_stop), Modifier.fillMaxWidth(), danger = true, click = moduleProcess::stop)
                 } else if (module.entry != null && shellAvailable && !busy && !moduleProcess.active) {
                     Action(stringResource(R.string.ms_start), Modifier.fillMaxWidth(), primary = true) {
-                        changeModules { script = store.script(module) }
+                        changeModules {
+                            val command = store.script(module)
+                            motion.replaceWith { script = command }
+                        }
                     }
                 }
                 if (!isRunning && !busy) {
-                    Action(stringResource(R.string.ms_tools_uninstall), Modifier.fillMaxWidth()) { remove = true }
+                    Action(stringResource(R.string.ms_tools_uninstall), Modifier.fillMaxWidth()) {
+                        motion.replaceWith { remove = true }
+                    }
                 }
                 if (moduleId == module.id) OutputPanel(moduleProcess)
             }
@@ -266,17 +280,16 @@ private fun ConsoleText(value: String, height: Int) {
 }
 
 @Composable
-private fun ModuleDialog(title: String, dismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Dialog(onDismissRequest = dismiss) {
-        val entrance = rememberDialogEntrance()
-        GlassPanel(Modifier.dialogEntrance(entrance)) {
+private fun ModuleDialog(title: String, dismiss: () -> Unit, content: @Composable ColumnScope.(DialogMotion) -> Unit) {
+    AnimatedGlassDialog(dismiss) { motion ->
+        GlassPanel() {
             Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Label(title, 20, weight = FontWeight.Bold)
-                content()
-                Action(stringResource(R.string.ms_close), Modifier.fillMaxWidth(), click = dismiss)
+                content(motion)
+                Action(stringResource(R.string.ms_close), Modifier.fillMaxWidth(), click = motion::close)
             }
         }
     }

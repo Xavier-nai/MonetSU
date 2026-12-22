@@ -101,7 +101,7 @@ class RuntimeLogsActivity : LogExportActivity() {
                     }
                     delay(1000)
                 }
-                finish()
+                returnToParent()
             }
         }
     }

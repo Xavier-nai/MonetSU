@@ -1,5 +1,8 @@
 package com.monetcarlos.monetsu.manager
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -137,4 +140,15 @@ internal fun segmentDestination(position: Float, velocity: Float, last: Int): In
             }
         }
     }
+}
+
+@Composable internal fun SegmentContent(
+    index: Int, modifier: Modifier = Modifier, content: @Composable (Int) -> Unit
+) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    AnimatedContent(index, modifier, transitionSpec = {
+        val direction = if ((targetState > initialState) != rtl) 1 else -1
+        (fadeIn(tween(160)) + slideInHorizontally(spring(1f, 550f)) { direction * it / 24 }) togetherWith
+            (fadeOut(tween(100)) + slideOutHorizontally(tween(150)) { -direction * it / 24 })
+    }, label = "分段内容") { content(it) }
 }

@@ -1,6 +1,5 @@
 package com.monetcarlos.monetsu.manager
 
-import android.view.WindowManager
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -9,28 +8,10 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogWindowProvider
 import com.kyant.shapes.RoundedRectangle
 import com.monetcarlos.monetsu.manager.glass.*
-
-/** Separate dialog windows cannot read the activity's Compose layers. */
-@Composable
-private fun windowBackdrop() {
-    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-    val radius = with(LocalDensity.current) { 20.dp.roundToPx() }
-    DisposableEffect(window, radius) {
-        if (window != null) {
-            window.setDimAmount(.32f)
-            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-            window.attributes = window.attributes.apply { blurBehindRadius = radius }
-        }
-        onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND) }
-    }
-}
 
 @Composable
 internal fun GlassPanel(
@@ -39,7 +20,6 @@ internal fun GlassPanel(
     alert: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    windowBackdrop()
     val dark = isSystemInDarkTheme()
     val radius = if (alert) 34.dp else 38.dp
     val shape = RoundedRectangle(radius)

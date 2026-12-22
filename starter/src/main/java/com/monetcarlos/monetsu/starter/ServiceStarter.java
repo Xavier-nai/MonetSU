@@ -93,7 +93,7 @@ public class ServiceStarter {
     }
 
     private static boolean sendBinder(IBinder binder, String token, boolean retry) {
-        String packageName = "com.monetcarlos.monetsu";
+        String packageName = "com.monetsu.bond.liquidglass";
         String name = packageName + ".monetsu";
         int userId = 0;
         IContentProvider provider = null;

@@ -11,7 +11,7 @@ import com.monetcarlos.monetsu.MonetSU
 object ShellBinderRequestHandler {
 
     fun handleRequest(context: Context, intent: Intent): Boolean {
-        if (intent.action != "com.monetcarlos.monetsu.intent.action.REQUEST_BINDER") {
+        if (intent.action != "com.monetsu.bond.liquidglass.intent.action.REQUEST_BINDER") {
             return false
         }
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ms_about">关于 MonetSU</string>
+    <string name="ms_about">关于 MonestSU-美化版</string>
     <string name="ms_about_details">可通过无线调试、ADB 或 Root 启动。请仅授权你信任的应用</string>
     <string name="ms_allow_always">始终允许</string>
     <string name="ms_allow_details">此应用可用 %1$s 权限执行命令、读取数据和更改系统设置。请仅授权你信任的应用</string>
@@ -47,7 +47,7 @@
     <string name="ms_hide_details">收起详细日志</string>
     <string name="ms_home">首页</string>
     <string name="ms_language">语言</string>
-    <string name="ms_license_intro">基于 RikkaApps 的 Shizuku 和 Shizuku-API，使用超级莫奈及 Kyant 的 AndroidLiquidGlass 控件</string>
+    <string name="ms_license_intro">基于 RikkaApps 的 Shizuku 和 Shizuku-API，使用超级莫奈的部分组件</string>
     <string name="ms_licenses">开源许可</string>
     <string name="ms_light">浅色</string>
     <string name="ms_load_failed">暂时无法读取应用，点此重试</string>
@@ -199,9 +199,9 @@
     <string name="ms_update_auto">自动检查更新</string>
     <string name="ms_update_checking">正在检查…</string>
     <string name="ms_update_check">检查更新</string>
-    <string name="ms_update_available">发现 MonetSU %1$s</string>
+    <string name="ms_update_available">发现 MonestSU-美化版 %1$s</string>
     <string name="ms_update_download">下载 APK</string>
-    <string name="ms_update_apk_pending">MonetSU %1$s 已发布，该渠道的 APK 暂不可下载</string>
+    <string name="ms_update_apk_pending">MonestSU-美化版 %1$s 已发布，该渠道的 APK 暂不可下载</string>
     <string name="ms_update_open">查看发行版</string>
     <string name="ms_update_latest">当前已是最新可用版本</string>
     <string name="ms_update_error">检查更新失败，请稍后重试</string>
@@ -324,4 +324,9 @@
     <string name="ms_cache_size_unavailable">无法读取缓存大小</string>
     <string name="ms_cache_clear_failed">部分缓存文件清除失败</string>
     <string name="ms_cache_clear_hint">清除 MonetSU 存储的临时文件</string>
+    <string name="ms_fork_author">二改作者：小鱼冻干</string>
+    <string name="ms_original_project">原项目 · MonetSU</string>
+    <string name="ms_original_author">原版作者：%1$s</string>
+    <string name="ms_original_repo">原版仓库</string>
+    <string name="ms_update_empty">暂无发行版</string>
 </resources>

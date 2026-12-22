@@ -150,7 +150,7 @@ private fun Underlay(taskId: Int, self: StackEntry?, content: @Composable () -> 
 @Composable
 internal fun ActivityPage(
     taskId: Int, animateEntry: Boolean, closing: Boolean,
-    back: () -> Unit, onClosed: () -> Unit, content: @Composable () -> Unit
+    back: () -> Unit, onClosed: () -> Unit, backEnabled: Boolean = true, content: @Composable () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     val motion = remember { PageMotion(scope, opened = !animateEntry) }
@@ -165,7 +165,7 @@ internal fun ActivityPage(
     LaunchedEffect(closing) {
         motion.settle(closing) { if (closing) onClosed() }
     }
-    PredictiveBackHandler { events ->
+    PredictiveBackHandler(enabled = backEnabled) { events ->
         try {
             events.collect { if (!closing) motion.follow(it.progress) }
             if (!closing) back()
@@ -175,7 +175,7 @@ internal fun ActivityPage(
         }
     }
     Box(Modifier.fillMaxSize().clipToBounds()
-        .then(if (!closing) Modifier.backSwipe(motion, direction, back) else Modifier)) {
+        .then(if (!closing && backEnabled) Modifier.backSwipe(motion, direction, back) else Modifier)) {
         Box(Modifier.fillMaxSize().graphicsLayer {
             translationX = if (animate) direction * size.width * motion.progress else 0f
             alpha = if (animate) 1f else 1f - motion.progress

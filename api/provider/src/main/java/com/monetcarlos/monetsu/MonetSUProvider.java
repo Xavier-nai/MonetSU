@@ -77,7 +77,7 @@ public class MonetSUProvider extends ContentProvider {
 
     public static final String PERMISSION = "moe.shizuku.manager.permission.API_V23";
 
-    public static final String MANAGER_APPLICATION_ID = "com.monetcarlos.monetsu";
+    public static final String MANAGER_APPLICATION_ID = "com.monetsu.bond.liquidglass";
 
     private static boolean enableMultiProcess = false;
 

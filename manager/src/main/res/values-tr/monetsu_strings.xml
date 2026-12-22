@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ms_about">MonetSU hakkında</string>
+    <string name="ms_about">MonestSU-美化版 hakkında</string>
     <string name="ms_about_details">Kablosuz hata ayıklama, ADB veya Root ile başlatın. Yalnızca güvendiğiniz uygulamalara izin verin.</string>
     <string name="ms_allow_always">Her zaman izin ver</string>
     <string name="ms_allow_details">Bu uygulama %1$s yetkisiyle komut çalıştırabilir, veri okuyabilir ve sistem ayarlarını değiştirebilir. Yalnızca güveniyorsanız izin verin.</string>
@@ -47,7 +47,7 @@
     <string name="ms_hide_details">Ayrıntıları gizle</string>
     <string name="ms_home">Ana sayfa</string>
     <string name="ms_language">Dil</string>
-    <string name="ms_license_intro">RikkaApps’in Shizuku ve Shizuku-API projeleri temel alınmıştır. Super Monet ve Kyant’ın AndroidLiquidGlass bileşenlerini kullanır.</string>
+    <string name="ms_license_intro">RikkaApps’in Shizuku ve Shizuku-API projeleri temel alınmıştır. Super Monet bileşenlerini kullanır.</string>
     <string name="ms_licenses">Açık kaynak lisansları</string>
     <string name="ms_light">Açık</string>
     <string name="ms_load_failed">Uygulamalar yüklenemedi. Yeniden denemek için dokunun.</string>
@@ -199,9 +199,9 @@
     <string name="ms_update_auto">Otomatik denetle</string>
     <string name="ms_update_checking">Denetleniyor…</string>
     <string name="ms_update_check">Güncellemeleri denetle</string>
-    <string name="ms_update_available">MonetSU %1$s kullanıma hazır</string>
+    <string name="ms_update_available">MonestSU-美化版 %1$s kullanıma hazır</string>
     <string name="ms_update_download">APK indir</string>
-    <string name="ms_update_apk_pending">MonetSU %1$s yayımlandı. APK bu kanalda henüz indirilemiyor.</string>
+    <string name="ms_update_apk_pending">MonestSU-美化版 %1$s yayımlandı. APK bu kanalda henüz indirilemiyor.</string>
     <string name="ms_update_open">Sürümü aç</string>
     <string name="ms_update_latest">Kullanılabilir en yeni sürüm yüklü.</string>
     <string name="ms_update_error">Güncellemeler denetlenemedi. Daha sonra tekrar deneyin.</string>
@@ -324,4 +324,9 @@
     <string name="ms_cache_size_unavailable">Önbellek boyutu alınamadı</string>
     <string name="ms_cache_clear_failed">Bazı önbellek dosyaları silinemedi</string>
     <string name="ms_cache_clear_hint">MonetSU’nun sakladığı geçici dosyaları temizle</string>
+    <string name="ms_fork_author">Düzenleyen · 小鱼冻干</string>
+    <string name="ms_original_project">Orijinal proje · MonetSU</string>
+    <string name="ms_original_author">Orijinal geliştirici · %1$s</string>
+    <string name="ms_original_repo">Orijinal depo</string>
+    <string name="ms_update_empty">Henüz bir sürüm yayımlanmadı</string>
 </resources>

@@ -9,7 +9,7 @@ import com.monetcarlos.monetsu.manager.shell.ShellBinderRequestHandler
 class MonetSUReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        if ("com.monetcarlos.monetsu.intent.action.REQUEST_BINDER" == intent.action) {
+        if ("com.monetsu.bond.liquidglass.intent.action.REQUEST_BINDER" == intent.action) {
             ShellBinderRequestHandler.handleRequest(context, intent)
         }
     }

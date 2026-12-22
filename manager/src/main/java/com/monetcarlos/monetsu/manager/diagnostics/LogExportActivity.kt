@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.monetcarlos.monetsu.manager.Action
+import com.monetcarlos.monetsu.manager.GlassCloseButton
 import com.monetcarlos.monetsu.manager.GlassPanel
 import com.monetcarlos.monetsu.manager.Label
 import com.monetcarlos.monetsu.manager.AnimatedGlassDialog
@@ -79,7 +80,7 @@ internal fun ClearLogDialog(onDismiss: () -> Unit, onClear: () -> Unit) {
                 Action(stringResource(R.string.ms_clear_logs), Modifier.fillMaxWidth(), danger = true) {
                     motion.closeThen(onClear)
                 }
-                Action(stringResource(R.string.ms_close), Modifier.fillMaxWidth(), click = motion::close)
+                GlassCloseButton(motion::close)
             }
         }
     }

@@ -22,7 +22,7 @@ abstract class SubpageActivity : LocalizedActivity() {
 
     protected fun showSubpage(content: @Composable () -> Unit) {
         setContentView(ComposeView(this).apply { setContent {
-            ActivityPage(taskId, animateEntry, closing, ::returnToParent, ::finish, content)
+            ActivityPage(taskId, animateEntry, closing, ::returnToParent, ::finish, content = content)
         } })
     }
 

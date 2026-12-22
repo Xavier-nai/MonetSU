@@ -189,6 +189,19 @@ private data class RunningService(val uid: Int, val apiVersion: Int, val apiPatc
 
 class MainActivity : LocalizedActivity() {
     private var tab by mutableIntStateOf(0)
+    private var authorizationOpen by mutableStateOf(false)
+    private var authorizationClosing by mutableStateOf(false)
+
+    private fun openAuthorization() {
+        tab = DockTab.HOME.page
+        authorizationClosing = false
+        authorizationOpen = true
+    }
+
+    private fun closeAuthorization() {
+        if (selection != null) selection = null else authorizationClosing = true
+    }
+
     private var toolTab by mutableIntStateOf(3)
     private var hiddenDockTabs by mutableStateOf(emptySet<String>())
     private var firstOpenedAt = 0L
@@ -202,11 +215,10 @@ class MainActivity : LocalizedActivity() {
     private var appearance by mutableStateOf(Appearance.SYSTEM)
     private var iconStyle by mutableStateOf(LauncherIconStyle.SYSTEM)
     private var configuredWirelessPort by mutableStateOf<Int?>(null)
-    private var updateChannel by mutableStateOf(UpdateChannel.GITHUB)
     private var autoUpdates by mutableStateOf(true)
     private var checkingUpdate by mutableStateOf(false)
     private var availableUpdate by mutableStateOf<UpdateFeed.Release?>(null)
-    private var updateJob: Job? = null
+    private var updateStatus by mutableStateOf<String?>(null)
     private var shortcutPhoto by mutableStateOf<Bitmap?>(null)
     private var shortcutPinRequested by mutableStateOf(false)
     private val iconPreferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -368,6 +380,7 @@ class MainActivity : LocalizedActivity() {
         enableEdgeToEdge()
         tab = state?.getInt("tab") ?: 0
         if (tab == 4) tab = DockTab.TOOLS.page
+        if (tab == 1 || state?.getBoolean("authorization") == true) openAuthorization()
         toolTab = state?.getInt("toolTab") ?: if (state?.getInt("tab") == 4) 4 else 3
         val preferences = MonetSUSettings.getPreferences()
         hiddenDockTabs = preferences.getStringSet(HIDDEN_DOCK_TABS_KEY, null).orEmpty().toSet()
@@ -384,18 +397,17 @@ class MainActivity : LocalizedActivity() {
             ?: ServiceSubjectGender.UNSET
         iconStyle = LauncherIcons.current()
         configuredWirelessPort = MonetSUSettings.getWirelessPort()
-        updateChannel = UpdateFeed.channel()
         autoUpdates = MonetSUSettings.getPreferences().getBoolean(UpdateFeed.AUTO, true)
         MonetSUSettings.getPreferences().registerOnSharedPreferenceChangeListener(iconPreferenceListener)
         onBackPressedDispatcher.addCallback(this) {
             when {
-                tab == 1 && selection != null -> selection = null
+                authorizationOpen -> closeAuthorization()
                 tab != 0 -> tab = 0
                 else -> finish()
             }
         }
         setContentView(ComposeView(this).apply { setContent {
-            PageUnderlay(taskId) { Screen() }
+            Screen()
         } })
         MonetSU.addBinderReceivedListenerSticky(connected)
         MonetSU.addBinderDeadListener(disconnected)
@@ -414,12 +426,13 @@ class MainActivity : LocalizedActivity() {
         dismissSheet()
         when (destination) {
             LauncherDestination.SUPER_TOOLS -> openSuperMonet()
-            LauncherDestination.AUTHORIZATION -> tab = 1
+            LauncherDestination.AUTHORIZATION -> openAuthorization()
             LauncherDestination.DEVELOPER_OPTIONS -> developerOptions()
             LauncherDestination.CRASH_LOG -> startActivity(Intent(this, CrashLogActivity::class.java))
         }
     }
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("authorization", authorizationOpen && !authorizationClosing)
         outState.putInt("tab", tab)
         outState.putInt("toolTab", toolTab)
         super.onSaveInstanceState(outState)
@@ -456,8 +469,8 @@ class MainActivity : LocalizedActivity() {
                 cacheUsage = withContext(Dispatchers.IO) { AppCache.scan(this@MainActivity) }
             }
         }
-        LaunchedEffect(tab, service) {
-            if (tab != 1 || service == null) return@LaunchedEffect
+        LaunchedEffect(authorizationOpen, service) {
+            if (!authorizationOpen || service == null) return@LaunchedEffect
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 while (true) {
                     delay(2000)
@@ -479,90 +492,123 @@ class MainActivity : LocalizedActivity() {
             }
         }
         Box(Modifier.fillMaxSize()) {
-            Box(if (detail == null) Modifier.fillMaxSize()
-                else Modifier.fillMaxSize().semantics { hideFromAccessibility() }) {
-                ScrollViewport(
-                    dock = {
-                        Dock(tab, dockTabs, {
-                            tab = it
-                            if (it != DockTab.APPS.page) selection = null
-                        },
-                            Modifier.align(Alignment.BottomCenter).centeredSafeSides()
-                                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets(bottom = 29.dp)))
-                                .padding(horizontal = 20.dp).widthIn(max = 352.dp).fillMaxWidth())
-                    }
-                ) { top, bottom ->
-                    Crossfade(tab, label = "tabs") { page ->
-                        if (page == DockTab.TOOLS.page) {
-                            // Keep the lens and title mounted while only the list changes.
-                            Column(
-                                Modifier.fillMaxSize().padding(top = top + 18.dp),
-                                verticalArrangement = Arrangement.spacedBy(15.dp)
-                            ) {
-                                Label(stringResource(R.string.ms_dock_tools), 34, weight = FontWeight.Bold,
-                                    modifier = Modifier.padding(start = 21.dp, bottom = 3.dp), lines = 1)
-                                Box(Modifier.padding(horizontal = 17.dp)) {
-                                    SegmentedOptions(
-                                        options = listOf(3, 4),
-                                        selection = toolTab,
-                                        label = { stringResource(if (it == 3) R.string.ms_tools_addons_tab else R.string.ms_tools_terminal) },
-                                        onSelect = { toolTab = it }
-                                    )
-                                }
-                                SegmentContent(toolTab, Modifier.weight(1f)) { tool ->
-                                    LazyColumn(
-                                        Modifier.fillMaxSize(), state = lists[tool],
-                                        contentPadding = PaddingValues(start = 17.dp, end = 17.dp, bottom = bottom),
-                                        verticalArrangement = Arrangement.spacedBy(15.dp)
-                                    ) {
-                                        if (tool == 3) with(tools) {
-                                            Modules(shellAvailable) {
-                                                modulePicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
-                                            }
-                                        } else item { tools.Terminal(shellAvailable) }
-                                    }
-                                }
-                            }
-                            return@Crossfade
+            PageUnderlay(taskId) {
+                Box(if (detail == null && !authorizationOpen) Modifier.fillMaxSize()
+                    else Modifier.fillMaxSize().semantics { hideFromAccessibility() }) {
+                    ScrollViewport(
+                        dock = {
+                            Dock(tab, dockTabs, {
+                                tab = it
+                            },
+                                Modifier.align(Alignment.BottomCenter).centeredSafeSides()
+                                    .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets(bottom = 29.dp)))
+                                    .padding(horizontal = 20.dp).widthIn(max = 352.dp).fillMaxWidth())
                         }
-                        LazyColumn(
-                            Modifier.fillMaxSize(), state = lists[page],
-                            contentPadding = PaddingValues(start = 17.dp, top = top + 18.dp, end = 17.dp, bottom = bottom),
-                            verticalArrangement = Arrangement.spacedBy(15.dp)
-                        ) {
-                            item {
-                                Row(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 3.dp),
-                                    verticalAlignment = Alignment.CenterVertically) {
-                                    Label(stringResource(titles[page]),
-                                        34, weight = FontWeight.Bold, modifier = Modifier.weight(1f), lines = 1)
-                                    if (page == 1) {
-                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            if (service != null) {
-                                                val selecting = selection != null
-                                                LiquidIconButton(
-                                                    stringResource(if (selecting) R.string.ms_close else R.string.ms_batch_select),
-                                                    {
-                                                        if (selection != null) selection = null
-                                                        else if (!updatingPermissions) selection = emptySet()
-                                                    }
-                                                ) { Glyph(if (selecting) "close" else "filter", if (selecting) accent() else ink()) }
-                                            }
-                                            RefreshIconButton(::reload)
+                    ) { top, bottom ->
+                        Crossfade(tab, label = "tabs") { page ->
+                            if (page == DockTab.TOOLS.page) {
+                                // Keep the lens and title mounted while only the list changes.
+                                Column(
+                                    Modifier.fillMaxSize().padding(top = top + 18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(15.dp)
+                                ) {
+                                    Label(stringResource(R.string.ms_dock_tools), 34, weight = FontWeight.Bold,
+                                        modifier = Modifier.padding(start = 21.dp, bottom = 3.dp), lines = 1)
+                                    Box(Modifier.padding(horizontal = 17.dp)) {
+                                        SegmentedOptions(
+                                            options = listOf(3, 4),
+                                            selection = toolTab,
+                                            label = { stringResource(if (it == 3) R.string.ms_tools_addons_tab else R.string.ms_tools_terminal) },
+                                            onSelect = { toolTab = it }
+                                        )
+                                    }
+                                    SegmentContent(toolTab, Modifier.weight(1f)) { tool ->
+                                        LazyColumn(
+                                            Modifier.fillMaxSize(), state = lists[tool],
+                                            contentPadding = PaddingValues(start = 17.dp, end = 17.dp, bottom = bottom),
+                                            verticalArrangement = Arrangement.spacedBy(15.dp)
+                                        ) {
+                                            if (tool == 3) with(tools) {
+                                                Modules(shellAvailable) {
+                                                    modulePicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+                                                }
+                                            } else item { tools.Terminal(shellAvailable) }
                                         }
                                     }
                                 }
+                                return@Crossfade
                             }
-                            when (page) {
-                                0 -> item { Home() }
-                                1 -> apps()
-                                2 -> item { Preferences() }
+                            LazyColumn(
+                                Modifier.fillMaxSize(), state = lists[page],
+                                contentPadding = PaddingValues(start = 17.dp, top = top + 18.dp, end = 17.dp, bottom = bottom),
+                                verticalArrangement = Arrangement.spacedBy(15.dp)
+                            ) {
+                                item {
+                                    Row(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 3.dp),
+                                        verticalAlignment = Alignment.CenterVertically) {
+                                        Label(stringResource(titles[page]),
+                                            34, weight = FontWeight.Bold, modifier = Modifier.weight(1f), lines = 1)
+                                    }
+                                }
+                                when (page) {
+                                    0 -> item { Home() }
+                                    2 -> item { Preferences() }
+                                }
                             }
                         }
                     }
                 }
             }
+            if (authorizationOpen) {
+                ActivityPage(
+                    taskId, animateEntry = true, closing = authorizationClosing,
+                    back = ::closeAuthorization, onClosed = {
+                        authorizationOpen = false
+                        authorizationClosing = false
+                        selection = null
+                    },
+                    backEnabled = selection == null && detail == null
+                ) {
+                    Box(if (detail == null) Modifier.fillMaxSize()
+                        else Modifier.fillMaxSize().semantics { hideFromAccessibility() }) {
+                        AuthorizationPage(lists[1])
+                    }
+                }
+            }
             if (detail != null) key(detail) { Detail(detail) }
             if (tab == DockTab.TOOLS.page && toolTab == 3 && detail == null) tools.ModuleDetails(shellAvailable)
+        }
+    }
+
+    @Composable private fun AuthorizationPage(list: LazyListState) {
+        ScrollViewport { top, bottom ->
+            LazyColumn(
+                Modifier.fillMaxSize(), state = list,
+                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = top + 18.dp, bottom = bottom),
+                verticalArrangement = Arrangement.spacedBy(15.dp)
+            ) {
+                item {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        PageBackButton(::closeAuthorization)
+                        Spacer(Modifier.weight(1f))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (service != null) {
+                                val selecting = selection != null
+                                LiquidIconButton(
+                                    stringResource(if (selecting) R.string.ms_close else R.string.ms_batch_select),
+                                    {
+                                        if (selection != null) selection = null
+                                        else if (!updatingPermissions) selection = emptySet()
+                                    }
+                                ) { Glyph(if (selecting) "close" else "filter", if (selecting) accent() else ink()) }
+                            }
+                            RefreshIconButton(::reload)
+                        }
+                    }
+                }
+                item { Label(stringResource(R.string.ms_authorization), 32, weight = FontWeight.Bold) }
+                apps()
+            }
         }
     }
 
@@ -585,7 +631,7 @@ class MainActivity : LocalizedActivity() {
                 }
                 ServiceDetails(activeService)
                 Rule()
-                Line(stringResource(R.string.ms_authorization),if (activeService != null) stringResource(R.string.ms_authorized_count, clients.count { it.hasActiveAccess }) else stringResource(R.string.ms_manage_after_start)) { tab=1 }
+                Line(stringResource(R.string.ms_authorization),if (activeService != null) stringResource(R.string.ms_authorized_count, clients.count { it.hasActiveAccess }) else stringResource(R.string.ms_manage_after_start)) { openAuthorization() }
             }
             if (activeService == null) {
                 Block {
@@ -674,7 +720,7 @@ class MainActivity : LocalizedActivity() {
                 IndependentAdbApp.Result.NEEDS_ADB -> toast(getString(R.string.ms_adb_activation_needs_shell))
                 IndependentAdbApp.Result.NOT_INSTALLED -> toast(getString(R.string.ms_adb_activation_not_installed))
                 IndependentAdbApp.Result.UNSUPPORTED -> {
-                    if (client != null && tab == 1 && detailPage == null) {
+                    if (client != null && authorizationOpen && !authorizationClosing && detailPage == null) {
                         openSheet(Sheet.APP_ACCESS_UNAVAILABLE, app = client)
                     } else {
                         toast(getString(R.string.ms_adb_activation_unsupported))
@@ -853,7 +899,7 @@ class MainActivity : LocalizedActivity() {
             item {
                 Block {
                     Line(stringResource(R.string.ms_stopped), stringResource(R.string.ms_return_choose_start)) {
-                        tab = 0
+                        closeAuthorization()
                     }
                 }
             }
@@ -991,7 +1037,7 @@ class MainActivity : LocalizedActivity() {
                     AuthorizationManager.setGranted(binder, client.uid, client.pkg, enabled)
                 }
                 if (!updated) {
-                    if (!client.supportsAuthorization && tab == 1 && detailPage == null) {
+                    if (!client.supportsAuthorization && authorizationOpen && !authorizationClosing && detailPage == null) {
                         val independent = client.independentAdb
                         if (independent != null) activateAdbApp(independent, client)
                         else openSheet(Sheet.APP_ACCESS_UNAVAILABLE, app = client)
@@ -1206,37 +1252,38 @@ class MainActivity : LocalizedActivity() {
     private fun checkForUpdate(manual: Boolean) {
         if (checkingUpdate || (!manual && !autoUpdates)) return
         val prefs = MonetSUSettings.getPreferences()
-        val channel = updateChannel
-        val checkedKey = "update_last_checked_${channel.name}"
-        val failedKey = "update_last_failure_${channel.name}"
+        val checkedKey = "bond_update_last_checked"
+        val failedKey = "bond_update_last_failure"
         val now = System.currentTimeMillis()
         if (!manual && (now - prefs.getLong(checkedKey, 0L) in 0 until UpdateFeed.DAY_MS ||
                 now - prefs.getLong(failedKey, 0L) in 0 until 30 * 60_000L)
         ) return
         checkingUpdate = true
-        updateJob = lifecycleScope.launch {
+        updateStatus = null
+        lifecycleScope.launch {
             try {
-                val release = withContext(Dispatchers.IO) { UpdateFeed.check(channel, BuildConfig.VERSION_NAME) }
-                if (channel != updateChannel || (!manual && !autoUpdates)) return@launch
+                val release = withContext(Dispatchers.IO) { UpdateFeed.check(BuildConfig.VERSION_NAME) }
+                if (!manual && !autoUpdates) return@launch
                 prefs.edit().putLong(checkedKey, System.currentTimeMillis()).remove(failedKey).apply()
                 availableUpdate = release?.takeIf { it.newer }
                 if (availableUpdate != null) {
                     if (detailPage == null && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) openSheet(Sheet.UPDATES)
-                } else if (manual) toast(getString(R.string.ms_update_latest))
+                } else {
+                    updateStatus = getString(if (release == null) R.string.ms_update_empty else R.string.ms_update_latest)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (error: Exception) {
-                if (channel != updateChannel) return@launch
                 prefs.edit().putLong(failedKey, System.currentTimeMillis()).apply()
                 availableUpdate = null
                 if (manual) {
                     val message = if (error is UpdateFeed.MissingApk) {
                         getString(R.string.ms_update_apk_pending, error.version)
                     } else getString(R.string.ms_update_error)
-                    toast(message)
+                    updateStatus = message
                 }
             } finally {
-                if (channel == updateChannel) checkingUpdate = false
+                checkingUpdate = false
             }
         }
     }
@@ -1353,7 +1400,7 @@ class MainActivity : LocalizedActivity() {
                 Line(stringResource(R.string.ms_clear_cache), cacheSizeLabel()) { openSheet(Sheet.CLEAR_CACHE) }
             }
             Block {
-                Line(stringResource(R.string.ms_update_title), updateChannel.label) { openSheet(Sheet.UPDATES) }
+                Line(stringResource(R.string.ms_update_title), "GitHub") { openSheet(Sheet.UPDATES) }
                 Rule()
                 Line(stringResource(R.string.ms_about),BuildConfig.VERSION_NAME) { openSheet(Sheet.ABOUT) }
                 Rule()
@@ -1547,15 +1594,7 @@ class MainActivity : LocalizedActivity() {
                     when(current) {
                         Sheet.UPDATES -> {
                             Label(stringResource(R.string.ms_update_channel), 15, muted())
-                            FilterOptions(UpdateChannel.entries, updateChannel, { it.label }) { channel ->
-                                if (channel != updateChannel) {
-                                    updateJob?.cancel()
-                                    checkingUpdate = false
-                                    availableUpdate = null
-                                    updateChannel = channel
-                                    MonetSUSettings.getPreferences().edit().putString(UpdateFeed.CHANNEL, channel.name).apply()
-                                }
-                            }
+                            Label("GitHub · " + UpdateFeed.REPO, 16, weight = FontWeight.Medium)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Label(stringResource(R.string.ms_update_auto), modifier = Modifier.weight(1f))
                                 Switch(autoUpdates, stringResource(R.string.ms_update_auto)) { enabled ->
@@ -1565,6 +1604,7 @@ class MainActivity : LocalizedActivity() {
                             }
                             Action(stringResource(if (checkingUpdate) R.string.ms_update_checking else R.string.ms_update_check),
                                 Modifier.fillMaxWidth(), primary = true) { checkForUpdate(manual = true) }
+                            updateStatus?.let { Label(it, 15, muted()) }
                             availableUpdate?.let { release ->
                                 Label(stringResource(R.string.ms_update_available, release.version), weight = FontWeight.Bold)
                                 if (release.notes.isNotBlank()) Label(release.notes, 14, muted())
@@ -1785,16 +1825,23 @@ class MainActivity : LocalizedActivity() {
                                 contentDescription = null,
                                 modifier = Modifier.align(Alignment.CenterHorizontally).size(64.dp)
                             )
-                            Label("MonetSU  ${BuildConfig.VERSION_NAME}", 17)
+                            Label(stringResource(R.string.app_name) + "  " + BuildConfig.VERSION_NAME, 17)
                             Label(stringResource(R.string.ms_about_details),15,muted())
+                            Label(stringResource(R.string.ms_fork_author), 17, weight = FontWeight.SemiBold)
+                            Block {
+                                Line(stringResource(R.string.ms_github), UpdateFeed.REPO) {
+                                    openWebLink(android.net.Uri.parse(UpdateFeed.PROJECT), UpdateFeed.REPO)
+                                }
+                            }
+                            Label(stringResource(R.string.ms_original_project), 16, muted(), FontWeight.SemiBold)
                             Block {
                                 val author = stringResource(R.string.app_author)
-                                Line(author, stringResource(R.string.ms_about_author_detail)) {
+                                Line(stringResource(R.string.ms_original_author, author), stringResource(R.string.ms_about_author_detail)) {
                                     openWebLink(android.net.Uri.parse("https://www.coolapk.com/u/9021855"), author)
                                 }
                                 Rule()
-                                val repository = stringResource(R.string.ms_github)
-                                Line(repository, stringResource(R.string.ms_about_github_detail)) {
+                                val repository = stringResource(R.string.ms_original_repo)
+                                Line(repository, "monetcarlos2026/MonetSU") {
                                     openWebLink(android.net.Uri.parse("https://github.com/monetcarlos2026/MonetSU"), repository)
                                 }
                             }
@@ -1802,7 +1849,7 @@ class MainActivity : LocalizedActivity() {
                         Sheet.LICENSES -> {
                             if (document == null) {
                                 Label(stringResource(R.string.ms_license_intro), 15, muted())
-                                listOf("NOTICE", "Apache-2.0", "API-MIT", "AndroidLiquidGlass").forEach { id ->
+                                listOf("NOTICE", "Apache-2.0", "API-MIT").forEach { id ->
                                     Action(id, Modifier.fillMaxWidth()) { openSheet(Sheet.LICENSES, id) }
                                 }
                             } else {
@@ -1812,11 +1859,9 @@ class MainActivity : LocalizedActivity() {
                             }
                         }
                     }
-                    Action(
-                        stringResource(if (current == Sheet.ADB_STOP) R.string.ms_adb_service_keep else R.string.ms_close),
-                        Modifier.fillMaxWidth(),
-                        click = close,
-                    )
+                    if (current == Sheet.ADB_STOP) {
+                        Action(stringResource(R.string.ms_adb_service_keep), Modifier.fillMaxWidth(), click = close)
+                    } else GlassCloseButton(close)
                 }
                 if (scroll.canScrollBackward) {
                     Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(18.dp)

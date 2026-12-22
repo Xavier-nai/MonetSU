@@ -37,7 +37,7 @@
 #define EXIT_FATAL_BINDER_BLOCKED_BY_SELINUX 10
 #define EXIT_FATAL_DROP_PRIVILEGES 11
 
-#define PACKAGE_NAME "com.monetcarlos.monetsu"
+#define PACKAGE_NAME "com.monetsu.bond.liquidglass"
 #define SERVER_NAME "monetsu_server"
 #define SERVER_CLASS_PATH "com.monetcarlos.monetsu.server.MonetSUService"
 #define OFFLINE_CLASS_PATH "com.monetcarlos.monetsu.server.OfflineStarter"

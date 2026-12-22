@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ms_about">Tentang MonetSU</string>
+    <string name="ms_about">Tentang MonestSU-美化版</string>
     <string name="ms_about_details">Mulai melalui debugging nirkabel, ADB, atau Root. Berikan akses hanya ke aplikasi tepercaya.</string>
     <string name="ms_allow_always">Selalu izinkan</string>
     <string name="ms_allow_details">Aplikasi ini dapat memakai hak %1$s untuk menjalankan perintah, membaca data, dan mengubah setelan sistem. Izinkan hanya jika Anda memercayainya.</string>
@@ -47,7 +47,7 @@
     <string name="ms_hide_details">Sembunyikan detail</string>
     <string name="ms_home">Beranda</string>
     <string name="ms_language">Bahasa</string>
-    <string name="ms_license_intro">Berdasarkan Shizuku dan Shizuku-API dari RikkaApps, dengan komponen Super Monet dan AndroidLiquidGlass dari Kyant.</string>
+    <string name="ms_license_intro">Berdasarkan Shizuku dan Shizuku-API dari RikkaApps, dengan komponen Super Monet.</string>
     <string name="ms_licenses">Lisensi sumber terbuka</string>
     <string name="ms_light">Terang</string>
     <string name="ms_load_failed">Aplikasi gagal dimuat. Ketuk untuk mencoba lagi.</string>
@@ -199,9 +199,9 @@
     <string name="ms_update_auto">Periksa secara otomatis</string>
     <string name="ms_update_checking">Memeriksa…</string>
     <string name="ms_update_check">Periksa pembaruan</string>
-    <string name="ms_update_available">MonetSU %1$s tersedia</string>
+    <string name="ms_update_available">MonestSU-美化版 %1$s tersedia</string>
     <string name="ms_update_download">Unduh APK</string>
-    <string name="ms_update_apk_pending">MonetSU %1$s telah dirilis. APK belum tersedia di kanal ini.</string>
+    <string name="ms_update_apk_pending">MonestSU-美化版 %1$s telah dirilis. APK belum tersedia di kanal ini.</string>
     <string name="ms_update_open">Buka rilis</string>
     <string name="ms_update_latest">Anda sudah menggunakan versi terbaru yang tersedia.</string>
     <string name="ms_update_error">Pembaruan tidak dapat diperiksa. Coba lagi nanti.</string>
@@ -324,4 +324,9 @@
     <string name="ms_cache_size_unavailable">Ukuran cache tidak tersedia</string>
     <string name="ms_cache_clear_failed">Sebagian berkas cache tidak dapat dihapus</string>
     <string name="ms_cache_clear_hint">Hapus berkas sementara yang disimpan MonetSU</string>
+    <string name="ms_fork_author">Dimodifikasi oleh 小鱼冻干</string>
+    <string name="ms_original_project">Proyek asli · MonetSU</string>
+    <string name="ms_original_author">Penulis asli · %1$s</string>
+    <string name="ms_original_repo">Repositori asli</string>
+    <string name="ms_update_empty">Belum ada rilis</string>
 </resources>

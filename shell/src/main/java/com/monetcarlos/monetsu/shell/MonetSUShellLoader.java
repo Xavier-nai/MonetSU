@@ -54,8 +54,8 @@ public class MonetSUShellLoader {
         Bundle data = new Bundle();
         data.putBinder("binder", receiverBinder);
 
-        Intent intent = new Intent("com.monetcarlos.monetsu.intent.action.REQUEST_BINDER")
-                .setPackage("com.monetcarlos.monetsu")
+        Intent intent = new Intent("com.monetsu.bond.liquidglass.intent.action.REQUEST_BINDER")
+                .setPackage("com.monetsu.bond.liquidglass")
                 .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
                 .putExtra("data", data);
 
@@ -85,7 +85,7 @@ public class MonetSUShellLoader {
             System.err.flush();
 
             Intent activityIntent = Intent.createChooser(
-                    new Intent("com.monetcarlos.monetsu.intent.action.REQUEST_BINDER")
+                    new Intent("com.monetsu.bond.liquidglass.intent.action.REQUEST_BINDER")
                             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)

@@ -229,7 +229,7 @@ class FreezeAppsActivity : SubpageActivity() {
                             }
                             motion.close()
                         }
-                        Action(stringResource(R.string.ms_close), Modifier.fillMaxWidth(), click = motion::close)
+                        GlassCloseButton(motion::close)
                     }
                 }
             }
@@ -297,7 +297,7 @@ private fun FreezeConfirmation(apps: List<FreezeApp>, onDismiss: () -> Unit, onC
                     Action(stringResource(R.string.ms_freeze_selected, apps.size), Modifier.fillMaxWidth(), danger = true,
                         click = { motion.closeThen(onConfirm) })
                 }
-                Action(stringResource(R.string.ms_close), Modifier.fillMaxWidth(), click = motion::close)
+                GlassCloseButton(motion::close)
             }
         }
     }

@@ -20,7 +20,7 @@ internal enum class LauncherDestination(
     DEVELOPER_OPTIONS("developer_options", R.string.ms_developer_options, R.drawable.ic_shortcut_developer),
     CRASH_LOG("crash_log", R.string.ms_crash_log, R.drawable.ic_shortcut_crash_log);
 
-    private val action get() = "com.monetcarlos.monetsu.shortcut.$id"
+    private val action get() = "com.monetsu.bond.liquidglass.shortcut.$id"
 
     companion object {
         private const val ICON_REVISION_KEY = "icon_revision"

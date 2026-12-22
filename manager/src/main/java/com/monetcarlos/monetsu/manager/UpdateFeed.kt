@@ -5,44 +5,45 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
 
-internal enum class UpdateChannel(val label: String, val origin: String, val repo: String, val api: String) {
-    GITEE("Gitee", "https://gitee.com", "monetcarlos/monetsu", "https://gitee.com/api/v5"),
-    GITHUB("GitHub", "https://github.com", "monetcarlos2026/MonetSU", "https://api.github.com");
-
-    val releases get() = "$origin/$repo/releases"
-    val latestApi get() = "$api/repos/$repo/releases/latest"
-}
-
 internal object UpdateFeed {
+    const val REPO = "Xavier-nai/MonetSU"
+    const val PROJECT = "https://github.com/$REPO"
+    private const val RELEASES = "$PROJECT/releases"
+    private const val LATEST_API = "https://api.github.com/repos/$REPO/releases/latest"
     private val tagPattern = Regex("v?([0-9]{1,6})\\.([0-9]{1,6})\\.([0-9]{1,6})")
     private val redirects = setOf(301, 302, 303, 307, 308)
     internal const val AUTO = "check_updates_automatically"
-    internal const val CHANNEL = "update_channel"
     internal const val DAY_MS = 24 * 60 * 60 * 1000L
 
-    data class Release(val channel: UpdateChannel, val tag: String, val version: String, val notes: String, val newer: Boolean) {
-        val pageUrl get() = "${channel.releases}/tag/$tag"
-        val apkUrl get() = "${channel.releases}/download/$tag/MonetSU-$version.apk"
+    data class Release(val tag: String, val version: String, val notes: String, val newer: Boolean,
+                       val asset: String? = null) {
+        val pageUrl get() = "$RELEASES/tag/$tag"
+        val apkUrl get() = "$RELEASES/download/$tag/" + (asset ?: "MonestSU-v$version-release.apk")
+    }
+
+    internal fun selectApk(version: String, names: List<String>): String? {
+        val candidates = names.filter {
+            it.matches(Regex("[A-Za-z0-9_+.~-]+[.]apk")) && !it.contains("debug", ignoreCase = true) &&
+                !it.contains("compat", ignoreCase = true)
+        }
+        return candidates.firstOrNull { it == "MonestSU-v$version-release.apk" } ?: candidates.singleOrNull()
     }
 
     class MissingApk(val version: String) : IOException("Release $version does not have a public APK")
 
-    fun channel(): UpdateChannel =
-        UpdateChannel.entries.firstOrNull { it.name == MonetSUSettings.getPreferences().getString(CHANNEL, null) }
-            ?: UpdateChannel.GITHUB
-
-    fun check(channel: UpdateChannel, installed: String): Release? {
-        val published = runCatching { checkApi(channel, installed) }
-        val info = published.getOrNull() ?: runCatching { checkPublic(channel, installed) }.getOrElse {
-            throw published.exceptionOrNull() ?: it
+    fun check(installed: String): Release? {
+        val info = try {
+            checkApi(installed)
+        } catch (error: IOException) {
+            if (error is MissingApk) throw error
+            checkPublic(installed)
         } ?: return null
-
         if (info.newer) verifyApk(info)
         return info
     }
 
-    private fun checkApi(channel: UpdateChannel, installed: String): Release? =
-        request(channel, URI.create(channel.latestApi), "application/json", api = true) { connection, code ->
+    private fun checkApi(installed: String): Release? =
+        request(URI.create(LATEST_API), "application/json", api = true) { connection, code ->
             if (code == 404) return@request null
             if (code != 200) throw IOException("Release API returned HTTP $code")
             val bytes = connection.inputStream.use { stream ->
@@ -60,49 +61,46 @@ internal object UpdateFeed {
             }
             val release = JSONObject(bytes.toString(Charsets.UTF_8))
             if (release.optBoolean("draft") || release.optBoolean("prerelease")) return@request null
-            release(channel, release.getString("tag_name"), installed, release.optString("body"))
+            val info = release(release.getString("tag_name"), installed, release.optString("body"))
+                ?: throw IOException("Invalid release tag")
+            if (!info.newer) return@request info
+            val assets = release.optJSONArray("assets") ?: throw MissingApk(info.version)
+            val names = (0 until assets.length()).mapNotNull { i ->
+                assets.optJSONObject(i)?.takeIf { it.optString("state") == "uploaded" }?.optString("name")
+            }
+            info.copy(asset = selectApk(info.version, names) ?: throw MissingApk(info.version))
         }
 
-    private fun checkPublic(channel: UpdateChannel, installed: String): Release? {
-        val address = URI.create("${channel.releases}/latest")
-        val tag = request(channel, address, "text/html") { connection, code ->
+    private fun checkPublic(installed: String): Release? {
+        val address = URI.create("$RELEASES/latest")
+        val tag = request(address, "text/html") { connection, code ->
             if (code == 404) return@request null
-            val path = sameOriginRedirect(address, channel, connection, code)
-            val prefix = "/${channel.repo}/releases/tag/"
+            val path = sameOriginRedirect(address, connection, code)
+            val prefix = "/$REPO/releases/tag/"
+            if (path == "/$REPO/releases") return@request null
             if (!path.startsWith(prefix)) throw IOException("Unexpected public release path")
             path.removePrefix(prefix)
         } ?: return null
-        return release(channel, tag, installed)
+        return release(tag, installed)
     }
 
     private fun verifyApk(info: Release) {
-        val channel = info.channel
         val asset = URI.create(info.apkUrl)
-        val name = asset.rawPath.substringAfterLast('/')
-        request(channel, asset, "*/*", method = "HEAD") { connection, code ->
+        request(asset, "*/*", method = "HEAD") { connection, code ->
             if (code == 404) throw MissingApk(info.version)
             if (code == 200 && connection.contentType?.substringBefore(';') in
                 setOf("application/vnd.android.package-archive", "application/octet-stream")
             ) return@request
-            when (channel) {
-                UpdateChannel.GITEE -> {
-                    val path = sameOriginRedirect(asset, channel, connection, code)
-                    val expected = Regex("${Regex.escape("/${channel.repo}/attach_files/")}[0-9]+/download/${Regex.escape(name)}")
-                    if (!expected.matches(path)) throw IOException("Unexpected Gitee attachment")
-                }
-                UpdateChannel.GITHUB -> {
-                    val download = redirectTarget(asset, connection, code)
-                    if (download.scheme != "https" || download.rawAuthority != "release-assets.githubusercontent.com" ||
-                        !download.rawPath.startsWith("/github-production-release-asset/") || download.rawFragment != null
-                    ) throw IOException("Unexpected GitHub attachment")
-                }
-            }
+            val download = redirectTarget(asset, connection, code)
+            if (download.scheme != "https" || download.rawAuthority != "release-assets.githubusercontent.com" ||
+                !download.rawPath.startsWith("/github-production-release-asset/") || download.rawFragment != null
+            ) throw IOException("Unexpected GitHub attachment")
         }
     }
 
-    private fun sameOriginRedirect(address: URI, channel: UpdateChannel, connection: HttpURLConnection, code: Int): String {
+    private fun sameOriginRedirect(address: URI, connection: HttpURLConnection, code: Int): String {
         val target = redirectTarget(address, connection, code)
-        if (target.scheme != "https" || target.rawAuthority != URI.create(channel.origin).rawAuthority ||
+        if (target.scheme != "https" || target.rawAuthority != "github.com" ||
             target.rawQuery != null || target.rawFragment != null
         ) throw IOException("Unexpected update redirect")
         return target.rawPath
@@ -114,7 +112,6 @@ internal object UpdateFeed {
     }
 
     private fun <T> request(
-        channel: UpdateChannel,
         address: URI,
         accept: String,
         method: String = "GET",
@@ -122,7 +119,7 @@ internal object UpdateFeed {
         read: (HttpURLConnection, Int) -> T,
     ): T {
         val prefs = MonetSUSettings.getPreferences()
-        val cooldownKey = "update_retry_until_${channel.name}_${if (api) "api" else "public"}"
+        val cooldownKey = "bond_update_retry_until_${if (api) "api" else "public"}"
         val now = System.currentTimeMillis()
         if (now < prefs.getLong(cooldownKey, 0L)) throw IOException("Release endpoint is in its retry interval")
 
@@ -152,12 +149,12 @@ internal object UpdateFeed {
         }
     }
 
-    private fun release(channel: UpdateChannel, tag: String, installed: String, notes: String = ""): Release? {
+    internal fun release(tag: String, installed: String, notes: String = ""): Release? {
         val latest = tagPattern.matchEntire(tag)?.groupValues?.drop(1) ?: return null
         val current = tagPattern.matchEntire(installed)?.groupValues?.drop(1) ?: throw IOException("Unexpected installed version")
         val newer = latest.zip(current).firstNotNullOfOrNull { (available, own) ->
             available.toInt().compareTo(own.toInt()).takeIf { it != 0 }
         }?.let { it > 0 } ?: false
-        return Release(channel, tag, latest.joinToString("."), notes.trim().take(1500), newer)
+        return Release(tag, latest.joinToString("."), notes.trim().take(1500), newer)
     }
 }

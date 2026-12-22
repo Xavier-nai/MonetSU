@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ms_about">حول MonetSU</string>
+    <string name="ms_about">حول MonestSU-美化版</string>
     <string name="ms_about_details">ابدأ عبر التصحيح اللاسلكي أو ADB أو Root. امنح الإذن للتطبيقات التي تثق بها فقط.</string>
     <string name="ms_allow_always">السماح دائمًا</string>
     <string name="ms_allow_details">يمكن لهذا التطبيق استخدام صلاحيات %1$s لتنفيذ الأوامر وقراءة البيانات وتغيير إعدادات النظام. اسمح له فقط إذا كنت تثق به.</string>
@@ -47,7 +47,7 @@
     <string name="ms_hide_details">إخفاء التفاصيل</string>
     <string name="ms_home">الرئيسية</string>
     <string name="ms_language">اللغة</string>
-    <string name="ms_license_intro">يستند إلى Shizuku وShizuku-API من RikkaApps، ويستخدم مكوّنات Super Monet وAndroidLiquidGlass من Kyant.</string>
+    <string name="ms_license_intro">يستند إلى Shizuku وShizuku-API من RikkaApps، ويستخدم مكوّنات Super Monet.</string>
     <string name="ms_licenses">تراخيص المصادر المفتوحة</string>
     <string name="ms_light">فاتح</string>
     <string name="ms_load_failed">تعذّر تحميل التطبيقات. اضغط لإعادة المحاولة.</string>
@@ -199,9 +199,9 @@
     <string name="ms_update_auto">التحقق تلقائيًا</string>
     <string name="ms_update_checking">جارٍ التحقق…</string>
     <string name="ms_update_check">التحقق من التحديثات</string>
-    <string name="ms_update_available">MonetSU %1$s متاح</string>
+    <string name="ms_update_available">MonestSU-美化版 %1$s متاح</string>
     <string name="ms_update_download">تنزيل APK</string>
-    <string name="ms_update_apk_pending">صدر MonetSU %1$s، لكن ملف APK غير متاح للتنزيل على هذه القناة بعد.</string>
+    <string name="ms_update_apk_pending">صدر MonestSU-美化版 %1$s، لكن ملف APK غير متاح للتنزيل على هذه القناة بعد.</string>
     <string name="ms_update_open">فتح الإصدار</string>
     <string name="ms_update_latest">لديك أحدث إصدار متاح.</string>
     <string name="ms_update_error">تعذّر التحقق من التحديثات. حاول لاحقًا.</string>
@@ -324,4 +324,9 @@
     <string name="ms_cache_size_unavailable">حجم ذاكرة التخزين المؤقت غير متاح</string>
     <string name="ms_cache_clear_failed">تعذّر حذف بعض الملفات المؤقتة</string>
     <string name="ms_cache_clear_hint">احذف الملفات المؤقتة التي يخزنها MonetSU</string>
+    <string name="ms_fork_author">تعديل 小鱼冻干</string>
+    <string name="ms_original_project">المشروع الأصلي · MonetSU</string>
+    <string name="ms_original_author">المؤلف الأصلي · %1$s</string>
+    <string name="ms_original_repo">المستودع الأصلي</string>
+    <string name="ms_update_empty">لا توجد إصدارات بعد</string>
 </resources>

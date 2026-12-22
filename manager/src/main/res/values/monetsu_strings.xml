@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ms_about">About MonetSU</string>
+    <string name="ms_about">About MonestSU-美化版</string>
     <string name="ms_about_details">Start via wireless debugging, ADB, or Root. Grant access only to apps you trust.</string>
     <string name="ms_allow_always">Always allow</string>
     <string name="ms_allow_details">This app can use %1$s privileges to run commands, read data, and change system settings. Allow access only if you trust it.</string>
@@ -47,7 +47,7 @@
     <string name="ms_hide_details">Hide details</string>
     <string name="ms_home">Home</string>
     <string name="ms_language">Language</string>
-    <string name="ms_license_intro">Based on Shizuku and Shizuku-API by RikkaApps, with components from Super Monet and AndroidLiquidGlass by Kyant.</string>
+    <string name="ms_license_intro">Based on Shizuku and Shizuku-API by RikkaApps, with components from Super Monet.</string>
     <string name="ms_licenses">Open source licenses</string>
     <string name="ms_light">Light</string>
     <string name="ms_load_failed">Could not load apps. Tap to retry.</string>
@@ -199,9 +199,9 @@
     <string name="ms_update_auto">Check automatically</string>
     <string name="ms_update_checking">Checking…</string>
     <string name="ms_update_check">Check for updates</string>
-    <string name="ms_update_available">MonetSU %1$s is available</string>
+    <string name="ms_update_available">MonestSU-美化版 %1$s is available</string>
     <string name="ms_update_download">Download APK</string>
-    <string name="ms_update_apk_pending">MonetSU %1$s is published. Its APK is still unavailable on this channel.</string>
+    <string name="ms_update_apk_pending">MonestSU-美化版 %1$s is published. Its APK is still unavailable on this channel.</string>
     <string name="ms_update_open">Open release</string>
     <string name="ms_update_latest">You have the latest available version.</string>
     <string name="ms_update_error">Could not check for updates. Try again later.</string>
@@ -325,4 +325,9 @@
     <string name="ms_cache_size_unavailable">Cache size unavailable</string>
     <string name="ms_cache_clear_failed">Some cache files could not be removed</string>
     <string name="ms_cache_clear_hint">Clear temporary files stored by MonetSU</string>
+    <string name="ms_fork_author">Modified by 小鱼冻干</string>
+    <string name="ms_original_project">Original project · MonetSU</string>
+    <string name="ms_original_author">Original author · %1$s</string>
+    <string name="ms_original_repo">Original repository</string>
+    <string name="ms_update_empty">No releases published yet</string>
 </resources>

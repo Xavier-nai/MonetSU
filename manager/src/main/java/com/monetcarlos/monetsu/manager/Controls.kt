@@ -183,6 +183,12 @@ internal fun Line(
     }
 }
 
+@Composable
+internal fun GlassCloseButton(close: () -> Unit) {
+    Action(stringResource(R.string.ms_close), Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        primary = true, click = close)
+}
+
 @Composable internal fun Switch(value:Boolean, title:String, toggle:(Boolean)->Unit) {
     val current = rememberUpdatedState(value)
     val act = rememberUpdatedState(toggle)
@@ -198,7 +204,6 @@ internal fun Line(
 
 internal enum class DockTab(val page: Int, val label: Int, @param:androidx.annotation.DrawableRes val icon: Int) {
     HOME(0, R.string.ms_home, R.drawable.ks_dock_ic_home),
-    APPS(1, R.string.ms_apps, R.drawable.ks_dock_tool_app),
     TOOLS(3, R.string.ms_dock_tools, R.drawable.ks_dock_ks_grid),
     SETTINGS(2, R.string.ms_settings, R.drawable.ks_dock_ic_about),
 }

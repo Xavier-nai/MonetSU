@@ -17,7 +17,7 @@ def previewPassword = providers.environmentVariable('MONETSU_PREVIEW_PASSWORD').
 android {
     namespace 'com.monetcarlos.monetsu.manager'
     defaultConfig {
-        applicationId "com.monetcarlos.monetsu"
+        applicationId "com.monetsu.bond.liquidglass"
         manifestPlaceholders.managerLabel = "@string/app_name"
         versionCode rootProject.ext.versionCode
         versionName rootProject.ext.versionName
@@ -45,11 +45,10 @@ android {
     }
     buildTypes {
         debug {
-            applicationIdSuffix '.kesupreview'
-            manifestPlaceholders.managerLabel = 'MonetSU 预览'
             if (previewStore && previewPassword) signingConfig signingConfigs.preview
         }
         release {
+            if (previewStore && previewPassword) signingConfig signingConfigs.preview
             minifyEnabled true
             shrinkResources true
             vcsInfo.include false
@@ -114,7 +113,7 @@ materialThemeBuilder {
 
 android.applicationVariants.configureEach { variant ->
     variant.outputs.configureEach {
-        outputFileName = "MonetSU-v${variant.versionName}-${variant.name}.apk"
+        outputFileName = "MonestSU-v${variant.versionName}-${variant.name}.apk"
 
         variant.assembleProvider.get().doLast {
             def outDir = new File(rootDir, "out")

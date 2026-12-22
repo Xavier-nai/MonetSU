@@ -289,7 +289,7 @@ private fun ModuleDialog(title: String, dismiss: () -> Unit, content: @Composabl
             ) {
                 Label(title, 20, weight = FontWeight.Bold)
                 content(motion)
-                Action(stringResource(R.string.ms_close), Modifier.fillMaxWidth(), click = motion::close)
+                GlassCloseButton(motion::close)
             }
         }
     }

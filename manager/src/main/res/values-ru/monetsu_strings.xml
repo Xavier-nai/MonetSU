@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ms_about">О MonetSU</string>
+    <string name="ms_about">О MonestSU-美化版</string>
     <string name="ms_about_details">Запуск через беспроводную отладку, ADB или Root. Разрешайте доступ только доверенным приложениям.</string>
     <string name="ms_allow_always">Разрешать всегда</string>
     <string name="ms_allow_details">Приложение сможет выполнять команды, читать данные и менять настройки системы с правами %1$s. Разрешайте доступ только доверенным приложениям.</string>
@@ -47,7 +47,7 @@
     <string name="ms_hide_details">Скрыть подробности</string>
     <string name="ms_home">Главная</string>
     <string name="ms_language">Язык</string>
-    <string name="ms_license_intro">На основе Shizuku и Shizuku-API от RikkaApps с компонентами Super Monet и AndroidLiquidGlass от Kyant.</string>
+    <string name="ms_license_intro">На основе Shizuku и Shizuku-API от RikkaApps с компонентами Super Monet.</string>
     <string name="ms_licenses">Лицензии открытого ПО</string>
     <string name="ms_light">Светлая</string>
     <string name="ms_load_failed">Не удалось загрузить список. Нажмите, чтобы повторить.</string>
@@ -199,9 +199,9 @@
     <string name="ms_update_auto">Проверять автоматически</string>
     <string name="ms_update_checking">Проверка…</string>
     <string name="ms_update_check">Проверить обновления</string>
-    <string name="ms_update_available">Доступна версия MonetSU %1$s</string>
+    <string name="ms_update_available">Доступна версия MonestSU-美化版 %1$s</string>
     <string name="ms_update_download">Скачать APK</string>
-    <string name="ms_update_apk_pending">MonetSU %1$s выпущен. APK пока недоступен в этом канале.</string>
+    <string name="ms_update_apk_pending">MonestSU-美化版 %1$s выпущен. APK пока недоступен в этом канале.</string>
     <string name="ms_update_open">Открыть выпуск</string>
     <string name="ms_update_latest">Установлена последняя доступная версия.</string>
     <string name="ms_update_error">Не удалось проверить обновления. Повторите попытку позже.</string>
@@ -327,4 +327,9 @@
     <string name="ms_cache_size_unavailable">Размер кэша недоступен</string>
     <string name="ms_cache_clear_failed">Не удалось удалить часть файлов кэша</string>
     <string name="ms_cache_clear_hint">Удаление временных файлов MonetSU</string>
+    <string name="ms_fork_author">Модификация от 小鱼冻干</string>
+    <string name="ms_original_project">Исходный проект · MonetSU</string>
+    <string name="ms_original_author">Автор оригинала · %1$s</string>
+    <string name="ms_original_repo">Исходный репозиторий</string>
+    <string name="ms_update_empty">Релизов пока нет</string>
 </resources>

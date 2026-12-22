@@ -496,14 +496,7 @@ class MainActivity : LocalizedActivity() {
                 Box(if (detail == null && !authorizationOpen) Modifier.fillMaxSize()
                     else Modifier.fillMaxSize().semantics { hideFromAccessibility() }) {
                     ScrollViewport(
-                        dock = {
-                            Dock(tab, dockTabs, {
-                                tab = it
-                            },
-                                Modifier.align(Alignment.BottomCenter).centeredSafeSides()
-                                    .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets(bottom = 29.dp)))
-                                    .padding(horizontal = 20.dp).widthIn(max = 352.dp).fillMaxWidth())
-                        }
+                        dock = { Dock(tab, dockTabs, choose = { tab = it }) }
                     ) { top, bottom ->
                         Crossfade(tab, label = "tabs") { page ->
                             if (page == DockTab.TOOLS.page) {

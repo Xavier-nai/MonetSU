@@ -208,14 +208,13 @@ internal enum class DockTab(val page: Int, val label: Int, @param:androidx.annot
     SETTINGS(2, R.string.ms_settings, R.drawable.ks_dock_ic_about),
 }
 
-@Composable internal fun Dock(tab: Int, tabs: List<DockTab>, choose: (Int) -> Unit, modifier: Modifier) {
+@Composable internal fun Dock(tab: Int, tabs: List<DockTab>, choose: (Int) -> Unit) {
     if (tabs.isEmpty()) return
     key(tabs) {
         LiquidBottomTabs(
             selectedTabIndex = tabs.indexOfFirst { it.page == tab }.coerceAtLeast(0),
             onTabSelected = { index -> tabs[index].page.takeIf { it != tab }?.let(choose) },
             tabsCount = tabs.size,
-            modifier = modifier
         ) { index, tint ->
             val item = tabs[index]
             Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {

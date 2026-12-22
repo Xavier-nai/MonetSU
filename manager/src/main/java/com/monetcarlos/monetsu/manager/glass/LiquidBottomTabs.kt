@@ -74,7 +74,7 @@ internal fun LiquidBottomTabs(
             color = Color.Black.copy(alpha = if (light) .055f else .18f))
     }
 
-    BoxWithConstraints(modifier.height(64.dp), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier.width(DockSpec.width(tabsCount).dp).height(DockSpec.BarHeight.dp), contentAlignment = Alignment.Center) {
         val density = LocalDensity.current
         val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         val geometry = remember(constraints.maxWidth, density, tabsCount, rtl) {
@@ -100,7 +100,7 @@ internal fun LiquidBottomTabs(
         val position by animateFloatAsState(targetPosition, LensSpring, label = "Dock position")
         val lens = Modifier
             .width(with(density) { geometry.lensWidth.toDp() })
-            .height(56.dp)
+            .height(DockSpec.LensHeight.dp)
             .graphicsLayer { translationX = geometry.offset(position, lift) }
 
         // Kesu disperses the finished glass and artwork together. Keep the
@@ -212,7 +212,7 @@ internal fun LiquidBottomTabs(
                     .then(if (selectedContent) Modifier.clearAndSetSemantics {} else gestures)
                     .tabAperture(geometry, { position }, { lift }, selectedContent)
                     .then(projection)
-                    .padding(horizontal = 9.dp)
+                    .padding(horizontal = DockSpec.RowInset.dp)
                 ) {
                     repeat(tabsCount) { index ->
                         LiquidBottomTab(index, geometry, { lift }, selectedContent,

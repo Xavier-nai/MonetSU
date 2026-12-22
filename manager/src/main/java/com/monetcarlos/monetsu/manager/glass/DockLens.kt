@@ -28,6 +28,23 @@ internal enum class DockWarp(val heightDp: Float, private val amount: Float) {
         .5f * amount * density * lift.coerceIn(0f, 1f)
 }
 
+/** Figma's 402-point iPhone tab bar. The glass extends four points
+ * beyond the 54-point selection. Reserve the rest for the safe area. */
+internal object DockSpec {
+    const val BarHeight = 62f
+    const val LensHeight = 54f
+    const val RowInset = 10f
+    const val SelectionOverhang = 6f
+    const val BottomGap = 21f
+    const val TopGap = 12f
+
+    // Two tabs measure 188, three measure 274. Extend the same step to a single tab.
+    fun width(tabs: Int) = 16f + 86f * tabs
+
+    // Keep a 49.6 dp touch target on compact screens and cap growth in landscape.
+    fun scale(availableWidthDp: Float) = (availableWidthDp / 402f).coerceIn(.8f, 1.1f)
+}
+
 /** All dimensions are in px. The label centres and glass share this space. */
 internal class DockGeometry(
     private val width: Int,
@@ -37,10 +54,10 @@ internal class DockGeometry(
 ) {
     private val direction = if (rtl) -1f else 1f
     private val middle = (count - 1) / 2f
-    private val pitch = (width - 18f * density) / count
-    val lensWidth = (pitch + 10f * density).roundToInt()
-    val lensHeight = (56f * density).roundToInt()
-    val barHeight = (64f * density).roundToInt()
+    private val pitch = (width - 2f * DockSpec.RowInset * density) / count
+    val lensWidth = (pitch + 2f * DockSpec.SelectionOverhang * density).roundToInt()
+    val lensHeight = (DockSpec.LensHeight * density).roundToInt()
+    val barHeight = (DockSpec.BarHeight * density).roundToInt()
 
     // The bar spreads slightly while the lens rises past its top and bottom.
     fun barScaleX(lift: Float) = 1f + 16f * density * lift / width

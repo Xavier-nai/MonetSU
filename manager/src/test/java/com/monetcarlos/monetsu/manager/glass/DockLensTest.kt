@@ -5,6 +5,38 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DockLensTest {
+    @Test fun defaultIphoneProportionsAndLensSpacing() {
+        assertEquals(1f, DockSpec.scale(402f), 0f)
+        assertEquals(274f, DockSpec.width(3), 0f)
+        assertEquals(188f, DockSpec.width(2), 0f)
+        val dock = DockGeometry(822, 3f, 3, false)
+        assertEquals(62 * 3, dock.barHeight)
+        assertEquals(54 * 3, dock.lensHeight)
+        assertEquals(290, dock.lensWidth)
+        assertEquals(12f, dock.lensLeft(0f, 0f), .01f)
+        assertEquals(254f, dock.offset(2f, 0f), .01f)
+        assertEquals(12f, dock.lensTop(0f), .01f)
+    }
+
+    @Test fun responsiveDockKeepsButtonsUsableAndBoundsLandscapeWidth() {
+        for (width in listOf(280f, 320f, 360f, 369.23f, 402f, 430f, 820f)) {
+            val scale = DockSpec.scale(width)
+            assertTrue(DockSpec.BarHeight * scale >= 48f)
+            assertTrue(DockSpec.width(3) * scale <= width)
+            assertTrue(DockSpec.width(3) * scale <= 302f)
+            if (width in 360f..430f) assertEquals(274f / 402f, DockSpec.width(3) * scale / width, .001f)
+            for (count in 1..3) {
+                val density = 3.25f * scale
+                val px = (DockSpec.width(count) * density).toInt()
+                val dock = DockGeometry(px, density, count, false)
+                for (index in 0 until count) {
+                    val centre = px * .5f + dock.offset(index.toFloat(), 0f)
+                    assertEquals(index, dock.indexAt(centre, 0f))
+                }
+            }
+        }
+    }
+
     @Test fun refractionIsOffAtRestAndReversesBetweenBackgroundAndArtwork() {
         for (density in listOf(1f, 2.625f, 3.25f)) {
             for (warp in DockWarp.entries) {
@@ -92,7 +124,8 @@ class DockLensTest {
                     val centreX = dock.lensLeft(position, lift) + halfWidth
                     assertEquals(462f + dock.offset(position, lift), centreX, .501f)
                 }
-                assertEquals(84f, dock.lensTop(lift) + halfHeight, .501f)
+                // Compose rounds the bar and lens to whole pixels before centering.
+                assertEquals(dock.barHeight * .5f, dock.lensTop(lift) + halfHeight, .501f)
             }
             assertTrue(dock.lensTop(0f) > 0f)
             assertTrue(dock.lensTop(1f) < 0f)

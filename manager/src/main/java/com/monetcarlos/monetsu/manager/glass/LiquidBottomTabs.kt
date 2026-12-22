@@ -103,10 +103,15 @@ internal fun LiquidBottomTabs(
             .height(56.dp)
             .graphicsLayer { translationX = geometry.offset(position, lift) }
 
-        // Refract the backdrop and glyphs separately. Splitting the final RGB
-        // channels turned neutral edges pink when the lens first lifted.
+        // Kesu disperses the finished glass and artwork together. Keep the
+        // light bar neutral to avoid pink fringes as its lens lifts.
         val composite = Modifier.matchParentSize().graphicsLayer {
-            outsets = LayerOutsets(36.dp)
+            val margin = 36.dp
+            outsets = LayerOutsets(margin)
+            renderEffect = if (!light && Build.VERSION.SDK_INT >= 33 && warp != null && lift > 0f) {
+                val extra = 2f * margin.roundToPx()
+                warp.effect(position, lift, size.width + extra, size.height + extra, composite = true)
+            } else null
         }
         Box(composite, contentAlignment = Alignment.Center) {
             Box(Modifier.matchParentSize()
@@ -200,7 +205,7 @@ internal fun LiquidBottomTabs(
                 val tint = if (selectedContent) accent else ink
                 val projection = if (selectedContent && Build.VERSION.SDK_INT >= 33) {
                     Modifier.graphicsLayer {
-                        renderEffect = warp?.effect(position, lift, size.width, size.height)
+                        renderEffect = warp?.effect(position, lift, size.width, size.height, composite = false)
                     }
                 } else Modifier
                 Row(Modifier.matchParentSize()

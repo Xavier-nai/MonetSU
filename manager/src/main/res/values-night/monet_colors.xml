@@ -1,13 +1,13 @@
 <resources>
-    <color name="page">#151419</color>
-    <color name="surface">#232229</color>
-    <color name="ink">#F5F4FA</color>
-    <color name="muted">#ACAAB8</color>
-    <color name="link">#79BAFF</color>
+    <color name="page">#0D111A</color>
+    <color name="surface">#1C1C20</color>
+    <color name="ink">#FFFFFF</color>
+    <color name="muted">#A8EBEBF5</color>
+    <color name="link">#319FFF</color>
     <color name="control_accent">#69B4FF</color>
-    <color name="primary_button">#1D59BA</color>
+    <color name="primary_button">#0081EF</color>
     <color name="soft">#2D2C36</color>
-    <color name="divider">#373541</color>
+    <color name="divider">#398992A6</color>
     <color name="chevron">#858292</color>
     <color name="glass_tint">#423F50</color>
     <color name="scrim">#80000000</color>

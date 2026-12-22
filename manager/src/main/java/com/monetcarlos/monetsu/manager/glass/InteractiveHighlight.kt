@@ -1,8 +1,8 @@
 /*
- * Copyright 2025 Kyant.
- * From AndroidLiquidGlass 1.0.6, licensed under Apache License 2.0.
- * https://github.com/Kyant0/AndroidLiquidGlass/tree/1.0.6/catalog
- * Adapted package and app integration are part of Super Monet.
+ * Copyright 2025 Kyant
+ * Licensed under the Apache License, Version 2.0.
+ * See manager/src/main/assets/licenses/AndroidLiquidGlass.txt.
+ * Kesu adaptation: package namespace and light glass highlight blending.
  */
 package com.monetcarlos.monetsu.manager.glass
 
@@ -19,25 +19,21 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.util.fastCoerceIn
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class InteractiveHighlight(
     val animationScope: CoroutineScope,
-    private val pressDelayMillis: Long = 0L,
     val position: (size: Size, offset: Offset) -> Offset = { _, offset -> offset }
 ) {
 
-    private val pressSpec = spring(0.92f, 1450f, 0.001f)
-    private val releaseSpec = spring(0.76f, 460f, 0.001f)
+    private val pressProgressAnimationSpec =
+        spring(0.85f, 438.65f, 0.001f)
     private val positionAnimationSpec =
-        spring(0.5f, 300f, Offset.VisibilityThreshold)
+        spring(0.85f, 438.65f, Offset.VisibilityThreshold)
 
     private val pressProgressAnimation =
         Animatable(0f, 0.001f)
@@ -45,9 +41,7 @@ class InteractiveHighlight(
         Animatable(Offset.Zero, Offset.VectorConverter, Offset.VisibilityThreshold)
 
     private var startPosition = Offset.Zero
-    private var pressJob: Job? = null
-    private var releaseJob: Job? = null
-    val pressProgress: Float get() = pressProgressAnimation.value.coerceIn(0f, 1f)
+    val pressProgress: Float get() = pressProgressAnimation.value
     val offset: Offset get() = positionAnimation.value - startPosition
 
     private val shader =
@@ -61,7 +55,7 @@ uniform float2 position;
 
 half4 main(float2 coord) {
     float dist = distance(coord, position);
-    float intensity = smoothstep(radius, radius * 0.5, dist);
+    float intensity = 1.0 - smoothstep(radius * 0.5, radius, dist);
     return color * intensity;
 }"""
             )
@@ -69,25 +63,23 @@ half4 main(float2 coord) {
             null
         }
 
-    val modifier: Modifier = drawHighlight(light = false)
-    val lightModifier: Modifier = drawHighlight(light = true)
+    val modifier = Modifier.overlay(BlendMode.Plus)
+    // Additive light clips pale backdrops to solid white during a press.
+    val lightModifier = Modifier.overlay(BlendMode.SrcOver)
 
-    private fun drawHighlight(light: Boolean): Modifier =
-        Modifier.drawWithContent {
-            val progress = pressProgress
+    private fun Modifier.overlay(blend: BlendMode): Modifier =
+        drawWithContent {
+            val progress = pressProgressAnimation.value
             if (progress > 0f) {
-                val outline = GlassCapsule.createOutline(size, layoutDirection, this)
-                val blend = if (light) BlendMode.SrcOver else BlendMode.Plus
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && shader != null) {
-                    drawOutline(
-                        outline,
-                        Color.White.copy((if (light) .035f else .08f) * progress),
+                    drawRect(
+                        Color.White.copy(0.035f * progress),
                         blendMode = blend
                     )
                     shader.apply {
                         val position = position(size, positionAnimation.value)
                         setFloatUniform("size", size.width, size.height)
-                        setColorUniform("color", Color.White.copy((if (light) .13f else .15f) * progress).toArgb())
+                        setColorUniform("color", Color.White.copy(0.095f * progress).toArgb())
                         setFloatUniform("radius", size.minDimension * 1.5f)
                         setFloatUniform(
                             "position",
@@ -95,15 +87,13 @@ half4 main(float2 coord) {
                             position.y.fastCoerceIn(0f, size.height)
                         )
                     }
-                    drawOutline(
-                        outline,
+                    drawRect(
                         ShaderBrush(shader),
                         blendMode = blend
                     )
                 } else {
-                    drawOutline(
-                        outline,
-                        Color.White.copy((if (light) .12f else .25f) * progress),
+                    drawRect(
+                        Color.White.copy(0.12f * progress),
                         blendMode = blend
                     )
                 }
@@ -116,32 +106,26 @@ half4 main(float2 coord) {
         Modifier.pointerInput(animationScope) {
             inspectDragGestures(
                 onDragStart = { down ->
-                    releaseJob?.cancel()
                     startPosition = down.position
-                    pressJob?.cancel()
-                    pressJob = animationScope.launch {
-                        if (pressDelayMillis > 0) delay(pressDelayMillis)
-                        launch { pressProgressAnimation.animateTo(1f, pressSpec) }
+                    animationScope.launch {
+                        launch { pressProgressAnimation.animateTo(1f, pressProgressAnimationSpec) }
                         launch { positionAnimation.snapTo(startPosition) }
                     }
                 },
-                onDragEnd = { release(showTap = true) },
-                onDragCancel = { release(showTap = false) }
+                onDragEnd = {
+                    animationScope.launch {
+                        launch { pressProgressAnimation.animateTo(0f, pressProgressAnimationSpec) }
+                        launch { positionAnimation.animateTo(startPosition, positionAnimationSpec) }
+                    }
+                },
+                onDragCancel = {
+                    animationScope.launch {
+                        launch { pressProgressAnimation.animateTo(0f, pressProgressAnimationSpec) }
+                        launch { positionAnimation.animateTo(startPosition, positionAnimationSpec) }
+                    }
+                }
             ) { change, _ ->
                 animationScope.launch { positionAnimation.snapTo(change.position) }
             }
         }
-
-    private fun release(showTap: Boolean) {
-        releaseJob?.cancel()
-        if (pressDelayMillis > 0) {
-            pressJob?.cancel()
-            if (pressProgress == 0f) return
-        }
-        releaseJob = animationScope.launch {
-            if (showTap && pressDelayMillis == 0L && pressProgress < .4f) delay(36)
-            launch { pressProgressAnimation.animateTo(0f, releaseSpec) }
-            launch { positionAnimation.animateTo(startPosition, positionAnimationSpec) }
-        }
-    }
 }

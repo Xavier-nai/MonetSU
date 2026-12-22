@@ -1,8 +1,8 @@
 /*
- * Copyright 2025 Kyant.
- * From AndroidLiquidGlass 1.0.6, licensed under Apache License 2.0.
- * https://github.com/Kyant0/AndroidLiquidGlass/tree/1.0.6/catalog
- * Adapted package and app integration are part of Super Monet.
+ * Copyright 2025 Kyant
+ * Licensed under the Apache License, Version 2.0.
+ * See manager/src/main/assets/licenses/AndroidLiquidGlass.txt.
+ * Kesu adaptation: package namespace and fixed dark appearance.
  */
 package com.monetcarlos.monetsu.manager.glass
 

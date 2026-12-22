@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.*
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.*
 import com.monetcarlos.monetsu.MonetSU
 import com.monetcarlos.monetsu.MonetSUApiConstants
@@ -477,15 +478,17 @@ class MainActivity : LocalizedActivity() {
                 }
             }
         }
+        val sceneBehindDialog = rememberLayerBackdrop()
         Box(Modifier.fillMaxSize()) {
             Box(if (detail == null) Modifier.fillMaxSize()
-                else Modifier.fillMaxSize().semantics { hideFromAccessibility() }) {
+                else Modifier.fillMaxSize().layerBackdrop(sceneBehindDialog).semantics { hideFromAccessibility() }) {
                 ScrollViewport(
                     dock = { backdrop, bottom ->
-                    Dock(tab, dockTabs, { tab = it; if (it != 1) selection = null }, backdrop, Modifier.align(Alignment.BottomCenter)
-                            .padding(bottom = bottom + 12.dp)
-                            .widthIn(max = (dockTabs.size * 79).coerceAtLeast(96).dp)
-                            .fillMaxWidth(.94f))
+                        Dock(tab, dockTabs, { tab = it; if (it != 1) selection = null }, backdrop, Modifier.align(Alignment.BottomCenter)
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = maxOf(29.dp, bottom))
+                            .widthIn(max = (dockTabs.size * 88).coerceAtLeast(96).dp)
+                            .fillMaxWidth())
                     }
                 ) { top, bottom ->
                     Crossfade(tab, label = "tabs") { page ->
@@ -500,15 +503,12 @@ class MainActivity : LocalizedActivity() {
                                     Label(stringResource(titles[page]),
                                         34, weight = FontWeight.Bold, modifier = Modifier.weight(1f), lines = 1)
                                     if (page == 1) {
-                                        val scene = canvasColor()
-                                        val backdrop = rememberCanvasBackdrop { drawRect(scene) }
-                                        val dark = isSystemInDarkTheme()
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             if (service != null) {
                                                 val selecting = selection != null
-                                                LiquidIconButton(backdrop,
+                                                LiquidIconButton(
                                                     stringResource(if (selecting) R.string.ms_close else R.string.ms_batch_select),
-                                                    dark, {
+                                                    {
                                                         if (selection != null) selection = null
                                                         else if (!updatingPermissions) selection = emptySet()
                                                     }
@@ -534,7 +534,7 @@ class MainActivity : LocalizedActivity() {
                     }
                 }
             }
-            if (detail != null) key(detail) { Detail(detail) }
+            if (detail != null) key(detail) { Detail(detail, sceneBehindDialog) }
             if (tab == 3 && detail == null) tools.ModuleDetails(shellAvailable)
         }
     }
@@ -929,15 +929,11 @@ class MainActivity : LocalizedActivity() {
                 if (!c.supportsAuthorization) {
                     if (selected == null) {
                         val color = if (updatingPermissions) muted() else accent()
-                        Box(
-                            Modifier.widthIn(max = 136.dp).heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(color.copy(alpha = .10f))
-                                .clickable(enabled = !updatingPermissions, role = Role.Button) {
-                                    setAppAccess(c, true)
-                                }
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                            contentAlignment = Alignment.Center
+                        LiquidButton(
+                            onClick = { setAppAccess(c, true) },
+                            enabled = !updatingPermissions,
+                            modifier = Modifier.widthIn(max = 136.dp),
+                            surfaceColor = color.copy(.10f)
                         ) {
                             Label(stringResource(R.string.ms_app_access_try), 13, color, FontWeight.Medium)
                         }
@@ -1489,7 +1485,7 @@ class MainActivity : LocalizedActivity() {
         catch(e:ActivityNotFoundException) { toast(getString(R.string.ms_enable_developer)) }
     }
 
-    @Composable private fun Detail(page: DetailPage) {
+    @Composable private fun Detail(page: DetailPage, scene: Backdrop) {
         val current = page.sheet
         val document = page.document
         val detailBack = page.back
@@ -1508,8 +1504,9 @@ class MainActivity : LocalizedActivity() {
                 }
                 .clickable(remember { MutableInteractionSource() }, indication = null, onClick = close)
                 .semantics { hideFromAccessibility() })
-            Box(
-                Modifier.align(Alignment.Center).systemBarsPadding().imePadding().padding(24.dp)
+            GlassPanel(
+                Modifier.align(Alignment.Center).systemBarsPadding().imePadding()
+                    .padding(horizontal = 18.dp, vertical = 12.dp)
                     .widthIn(max = 480.dp).fillMaxWidth().graphicsLayer {
                         val progress = detailBack.progress
                         applyDialogEntrance(detailBack.entrance)
@@ -1517,13 +1514,15 @@ class MainActivity : LocalizedActivity() {
                         scaleX *= 1f - .08f * progress
                         scaleY = scaleX
                         alpha *= 1f - ((progress - .65f) / .35f).coerceIn(0f, 1f)
-                        shape = cardShape
-                        clip = true
-                        compositingStrategy = CompositingStrategy.Offscreen
-                    }.background(surface).hdrOptionFill(hdr)
+                    }
                     .pointerInput(Unit) {
                         awaitPointerEventScope { while (true) awaitPointerEvent() }
-                    }
+                    },
+                backdrop = scene,
+                alert = when (current) {
+                    Sheet.LICENSES, Sheet.ABOUT, Sheet.UPDATES, Sheet.AUTHORIZATION_DIAGNOSTICS -> false
+                    else -> true
+                }
             ) {
                 Column(
                     Modifier.fillMaxWidth().layerBackdrop(backdrop).verticalScroll(scroll).padding(20.dp),

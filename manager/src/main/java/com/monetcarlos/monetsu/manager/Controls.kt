@@ -4,7 +4,6 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.*
@@ -21,16 +20,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import com.kyant.backdrop.Backdrop
-import com.kyant.backdrop.backdrops.*
+import com.kyant.shapes.RoundedRectangle
 import com.monetcarlos.monetsu.manager.glass.*
-import kotlin.math.abs
 
 @Composable internal fun ink() = colorResource(R.color.ink)
 @Composable internal fun muted() = colorResource(R.color.muted)
 @Composable internal fun accent() = colorResource(R.color.link)
 @Composable internal fun paper() = colorResource(R.color.surface)
 @Composable internal fun canvasColor() = colorResource(R.color.page)
-internal val cardShape = RoundedCornerShape(24.dp)
+internal val cardShape = RoundedRectangle(25.dp)
 
 @Composable internal fun Label(value: String, size: Int = 16, color: Color = ink(),
     weight: FontWeight = FontWeight.Normal, modifier: Modifier = Modifier, lines: Int = Int.MAX_VALUE) =
@@ -75,14 +73,14 @@ internal fun <T> FilterOptions(
     ) {
         options.forEach { option ->
             val active = option == selected
-            Box(
-                Modifier.clip(RoundedCornerShape(50))
-                    .background(if (active) accent().copy(alpha = .14f) else paper())
-                    .selectable(selected = active, role = Role.RadioButton) { onSelect(option) }
-                    .heightIn(min = 48.dp).padding(horizontal = 14.dp),
-                contentAlignment = Alignment.Center,
+            LiquidButton(
+                onClick = { onSelect(option) },
+                modifier = Modifier.semantics { this.selected = active },
+                role = Role.RadioButton,
+                prominent = active,
+                surfaceColor = if (active) colorResource(R.color.primary_button) else ink().copy(.07f)
             ) {
-                Label(label(option), 14, if (active) accent() else ink())
+                Label(label(option), 14, if (active) Color.White else ink(), FontWeight.Medium)
             }
         }
     }
@@ -95,37 +93,9 @@ internal fun <T> SegmentedOptions(
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
 ) {
-    val segmentShape = RoundedCornerShape(13.dp)
-    Row(
-        Modifier.fillMaxWidth().height(IntrinsicSize.Min)
-            .background(paper(), RoundedCornerShape(16.dp))
-            .padding(3.dp)
-            .selectableGroup()
-    ) {
-        options.forEach { option ->
-            val selected = option == selection
-            Box(
-                Modifier.weight(1f).fillMaxHeight().heightIn(min = 44.dp)
-                    .clip(segmentShape)
-                    .background(if (selected) accent().copy(alpha = .13f) else Color.Transparent)
-                    .selectable(selected, role = Role.RadioButton) { onSelect(option) }
-                    .padding(horizontal = 4.dp, vertical = 6.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                BasicText(
-                    label(option),
-                    style = TextStyle(
-                        color = if (selected) accent() else muted(),
-                        fontSize = 14.sp,
-                        lineHeight = 18.sp,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                        textAlign = TextAlign.Center,
-                    ),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+    if (options.isEmpty()) return
+    LiquidSegments(options.map { label(it) }, options.indexOf(selection).coerceAtLeast(0)) {
+        onSelect(options[it])
     }
 }
 
@@ -136,24 +106,15 @@ internal fun StatusFilterButton(
     description: String? = null,
     onClick: () -> Unit,
 ) {
-    val color = if (active) accent() else muted()
-    Box(
-        Modifier.widthIn(max = 160.dp).heightIn(min = 44.dp)
-            .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
-            .padding(horizontal = 8.dp),
-        contentAlignment = Alignment.Center,
+    val color = if (active) accent() else ink()
+    LiquidButton(
+        onClick = onClick,
+        modifier = Modifier.widthIn(max = 160.dp)
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
+        surfaceColor = if (active) color.copy(.13f) else ink().copy(.07f)
     ) {
-        Row(
-            Modifier.background(if (active) color.copy(alpha = .13f) else paper(), CircleShape)
-                .padding(horizontal = 10.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Label(label, 13, color, FontWeight.Medium, Modifier.weight(1f, fill = false), lines = 2)
-            Glyph("chevron_down", color, 14)
-        }
+        Label(label, 13, color, FontWeight.Medium, Modifier.weight(1f, fill = false), lines = 2)
+        Glyph("chevron_down", color, 14)
     }
 }
 
@@ -202,17 +163,26 @@ internal fun Line(
 
 @Composable internal fun Action(text:String, modifier: Modifier=Modifier, primary:Boolean=false, danger:Boolean=false,
     click:()->Unit) {
-    val background = paper()
-    val back = rememberCanvasBackdrop { drawRect(background) }
-    val tint = when { danger -> Color(0xFFD63C35); primary -> colorResource(R.color.primary_button); else -> colorResource(R.color.soft) }
-    LiquidButton(click, back, modifier, surfaceColor=tint, contentPadding=12.dp, castShadow=primary) {
-        Label(text,16,if(primary || danger) Color.White else accent(),FontWeight.SemiBold,lines=1)
+    val preferred = primary && !danger
+    val color = when {
+        danger -> if (isSystemInDarkTheme()) Color(0xFFFF453A) else Color(0xFFFF3B30)
+        preferred -> Color.White
+        else -> ink()
+    }
+    LiquidButton(
+        onClick = click,
+        modifier = modifier,
+        prominent = preferred,
+        surfaceColor = if (preferred) colorResource(R.color.primary_button) else ink().copy(.07f),
+    ) {
+        BasicText(text, Modifier.padding(vertical = 8.dp), style = TextStyle(
+            color = color, fontSize = 17.sp, lineHeight = 22.sp, textAlign = TextAlign.Center,
+            fontWeight = if (preferred) FontWeight.SemiBold else FontWeight.Medium
+        ))
     }
 }
 
 @Composable internal fun Switch(value:Boolean, title:String, toggle:(Boolean)->Unit) {
-    val base = paper()
-    val back = rememberCanvasBackdrop { drawRect(base) }
     val current = rememberUpdatedState(value)
     val act = rememberUpdatedState(toggle)
     val view = LocalView.current
@@ -222,12 +192,7 @@ internal fun Line(
             act.value(v)
         }
     } }
-    LiquidToggle({ current.value }, change, back, Modifier.semantics {
-        contentDescription = title
-        role = Role.Switch
-        toggleableState = androidx.compose.ui.state.ToggleableState(value)
-        onClick { change(!value); true }
-    })
+    LiquidToggle(checked = value, enabled = true, onCheckedChange = change, label = title)
 }
 
 internal enum class DockTab(val page: Int, val label: Int, val icon: String) {
@@ -239,24 +204,22 @@ internal enum class DockTab(val page: Int, val label: Int, val icon: String) {
 }
 
 @Composable internal fun Dock(tab: Int, tabs: List<DockTab>, choose: (Int) -> Unit, back: Backdrop, modifier: Modifier) {
-    val selectedTab = rememberUpdatedState(tab)
-    val callback = rememberUpdatedState(choose)
-    val read = remember(tabs) { { tabs.indexOfFirst { it.page == selectedTab.value }.coerceAtLeast(0) } }
-    val write = remember(tabs) { { index: Int -> tabs[index].page.let { if (it != selectedTab.value) callback.value(it) } } }
-    val visibleSelection = tabs.any { it.page == tab }
-    val normal = ink()
-    val blue = if(isSystemInDarkTheme()) Color(0xFF0091FF) else Color(0xFF0088FF)
-    LiquidBottomTabs(read, write, back, tabs.size, modifier, showSelection = visibleSelection) { selection, reflection, lensBlend ->
-        val blend = rememberUpdatedState(lensBlend)
-        tabs.forEachIndexed { i, item ->
-            val strength by remember(selection,i) { derivedStateOf {
-                (1f - abs(selection() - i).coerceAtMost(1f)) * (1f - blend.value())
-            } }
-            val color = if (reflection) blue else lerp(normal, blue, if (visibleSelection) strength else 0f)
-            LiquidBottomTab({write(i)},Modifier.semantics(mergeDescendants=true) { selected = tab == item.page },!reflection) {
-                Glyph(item.icon,color)
-                Label(stringResource(item.label),11,color,FontWeight.Medium,lines=1)
+    if (tabs.isEmpty()) return
+    key(tabs) {
+        LiquidBottomTabs(
+            selectedTabIndex = tabs.indexOfFirst { it.page == tab },
+            onTabSelected = { index -> tabs[index].page.takeIf { it != tab }?.let(choose) },
+            tabsCount = tabs.size,
+            backdrop = back,
+            modifier = modifier
+        ) { index, tint ->
+            val item = tabs[index]
+            Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
+                Glyph(item.icon, tint, 26)
             }
+            BasicText(stringResource(item.label), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = TextStyle(color = tint, fontSize = 10.sp, lineHeight = 12.sp,
+                    fontWeight = FontWeight.SemiBold, letterSpacing = (-.1).sp))
         }
     }
 }
@@ -273,9 +236,7 @@ internal fun RefreshIconButton(onClick: () -> Unit) {
 
 @Composable
 private fun PageHeaderIconButton(label: String, icon: String, onClick: () -> Unit) {
-    val surface = canvasColor()
-    val backdrop = rememberCanvasBackdrop { drawRect(surface) }
-    LiquidIconButton(backdrop, label, isSystemInDarkTheme(), onClick) {
+    LiquidIconButton(label, onClick) {
         Glyph(icon)
     }
 }

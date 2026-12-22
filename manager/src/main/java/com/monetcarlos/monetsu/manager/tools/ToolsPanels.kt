@@ -269,7 +269,7 @@ private fun ConsoleText(value: String, height: Int) {
 private fun ModuleDialog(title: String, dismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismissRequest = dismiss) {
         val entrance = rememberDialogEntrance()
-        Block(Modifier.dialogEntrance(entrance)) {
+        GlassPanel(Modifier.dialogEntrance(entrance)) {
             Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),

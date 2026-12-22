@@ -218,7 +218,7 @@ class FreezeAppsActivity : SubpageActivity() {
         if (showStatusFilter) {
             Dialog(onDismissRequest = { showStatusFilter = false }) {
                 val entrance = rememberDialogEntrance()
-                Block(Modifier.dialogEntrance(entrance)) {
+                GlassPanel(Modifier.dialogEntrance(entrance)) {
                     Column(
                         Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(15.dp),
@@ -288,7 +288,7 @@ private fun FreezeConfirmation(apps: List<FreezeApp>, onDismiss: () -> Unit, onC
     var input by remember(code) { mutableStateOf("") }
     Dialog(onDismissRequest = onDismiss) {
         val entrance = rememberDialogEntrance()
-        Block(Modifier.dialogEntrance(entrance)) {
+        GlassPanel(Modifier.dialogEntrance(entrance)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Label(stringResource(R.string.ms_freeze_confirm), 20, weight = FontWeight.SemiBold)
                 Column(Modifier.heightIn(max = 112.dp).verticalScroll(rememberScrollState())) {

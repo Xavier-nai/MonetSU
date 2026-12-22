@@ -1,15 +1,22 @@
 /*
- * Copyright 2025 Kyant.
- * From AndroidLiquidGlass 1.0.6, licensed under Apache License 2.0.
- * https://github.com/Kyant0/AndroidLiquidGlass/tree/1.0.6/catalog
- * Adapted package and app integration are part of Super Monet.
+ * Copyright 2025 Kyant
+ * Licensed under the Apache License, Version 2.0.
+ * See manager/src/main/assets/licenses/AndroidLiquidGlass.txt.
+ * Kesu adaptation of the 1.0.6 catalog's LiquidToggle with a labeled, accessible row.
  */
 package com.monetcarlos.monetsu.manager.glass
 
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,188 +25,117 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastCoerceIn
-import androidx.compose.ui.util.lerp
-import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.backdrops.rememberBackdrop
-import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.highlight.Highlight
-import com.kyant.backdrop.shadow.InnerShadow
-import com.kyant.backdrop.shadow.Shadow
-import kotlinx.coroutines.flow.collectLatest
+import com.kyant.shapes.Capsule
 
 @Composable
-fun LiquidToggle(
-    selected: () -> Boolean,
-    onSelect: (Boolean) -> Unit,
-    backdrop: Backdrop,
-    modifier: Modifier = Modifier
+internal fun LiquidToggle(
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    label: String,
 ) {
-    val isLightTheme = !isSystemInDarkTheme()
-    val accentColor =
-        if (isLightTheme) Color(0xFF34C759)
-        else Color(0xFF30D158)
-    val trackColor =
-        if (isLightTheme) Color(0xFF787878).copy(0.2f)
-        else Color(0xFF787880).copy(0.36f)
-
-    val density = LocalDensity.current
-    val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
-    val dragWidth = with(density) { 20f.dp.toPx() }
-    val animationScope = rememberCoroutineScope()
-    var didDrag by remember { mutableStateOf(false) }
-    var fraction by remember { mutableFloatStateOf(if (selected()) 1f else 0f) }
-    val dampedDragAnimation = remember(animationScope) {
+    val track = rememberLayerBackdrop()
+    val dark = isSystemInDarkTheme()
+    val accentColor = if (dark) Color(0xFF30D158) else Color(0xFF34C759)
+    val trackColor = if (dark) Color(0xFF787880).copy(alpha = .36f)
+        else Color(0xFF787878).copy(alpha = .2f)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // DesignLibrary.Switch.preferredContentSize for the phone is 68 × 30.
+    val dragWidth = with(LocalDensity.current) { 22.dp.toPx() }
+    val target = if (checked) 1f else 0f
+    val scope = rememberCoroutineScope()
+    val animation = remember(scope) {
         DampedDragAnimation(
-            animationScope = animationScope,
-            initialValue = fraction,
+            animationScope = scope,
+            initialValue = target,
             valueRange = 0f..1f,
-            visibilityThreshold = 0.001f,
+            visibilityThreshold = .001f,
             initialScale = 1f,
-            pressedScale = 1.5f,
-            onDragStarted = {},
-            onDragStopped = {
-                if (didDrag) {
-                    fraction = if (targetValue >= 0.5f) 1f else 0f
-                    onSelect(fraction == 1f)
-                    didDrag = false
-                } else {
-                    fraction = if (selected()) 0f else 1f
-                    onSelect(fraction == 1f)
-                }
-            },
-            onDrag = { _, dragAmount ->
-                if (!didDrag) {
-                    didDrag = dragAmount.x != 0f
-                }
-                val delta = dragAmount.x / dragWidth
-                fraction =
-                    if (isLtr) (fraction + delta).fastCoerceIn(0f, 1f)
-                    else (fraction - delta).fastCoerceIn(0f, 1f)
-            }
+            pressedScale = 1.30f,
         )
     }
-    LaunchedEffect(dampedDragAnimation) {
-        snapshotFlow { fraction }
-            .collectLatest { fraction ->
-                dampedDragAnimation.updateValue(fraction)
-            }
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectIsPressedAsState()
+    var dragging by remember { mutableStateOf(false) }
+    var fraction by remember { mutableFloatStateOf(target) }
+    val dragState = rememberDraggableState { distance ->
+        fraction = (fraction + distance / dragWidth).coerceIn(0f, 1f)
+        animation.updateValue(fraction)
     }
-    LaunchedEffect(selected) {
-        snapshotFlow { selected() }
-            .collectLatest { isSelected ->
-                val target = if (isSelected) 1f else 0f
-                if (target != fraction) {
-                    fraction = target
-                    dampedDragAnimation.animateToValue(target)
-                }
-            }
+    // A permission change can fail or wait for confirmation. Always settle on the reported state.
+    LaunchedEffect(target, dragging) {
+        if (!dragging && animation.targetValue != target) animation.animateToValue(target)
+    }
+    LaunchedEffect(pressed, dragging) {
+        if (pressed || dragging) animation.press() else animation.release()
     }
 
-    val trackBackdrop = rememberLayerBackdrop()
-    val horizontalScale = { dampedDragAnimation.horizontalScale(50f).coerceAtMost(1.3f) }
-
-    Box(
-        modifier.height(44.dp).then(dampedDragAnimation.modifier),
-        contentAlignment = Alignment.CenterStart
+    Row(
+        Modifier.heightIn(min = 48.dp)
+            .toggleable(
+                value = checked,
+                interactionSource = interactions,
+                indication = null,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            )
+            .semantics { contentDescription = label },
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier
-                .layerBackdrop(trackBackdrop)
-                .drawBehind {
-                    val fraction = dampedDragAnimation.value
-                    drawCapsuleSurface(lerp(trackColor, accentColor, fraction))
-                }
-                .size(64f.dp, 28f.dp)
-        )
-
-        Box(
-            Modifier
-                .graphicsLayer {
-                    val padding = 2f.dp.toPx()
-                    val expansion = size.width * (horizontalScale() - 1f) / 2f
-                    val travel = lerp(padding + expansion, padding + dragWidth - expansion, dampedDragAnimation.value)
-                    translationX = if (isLtr) travel else -travel
-                }
-                .semantics {
-                    role = Role.Switch
-                }
-                .drawBackdrop(
-                    backdrop = rememberCombinedBackdrop(
-                        backdrop,
-                        rememberBackdrop(trackBackdrop) { drawBackdrop ->
-                            val progress = dampedDragAnimation.pressProgress
-                            val scaleX = lerp(2f / 3f, 0.75f, progress)
-                            val scaleY = lerp(0f, 0.75f, progress)
-                            scale(scaleX, scaleY) {
-                                drawBackdrop()
-                            }
-                        }
-                    ),
-                    shape = { GlassCapsule },
-                    effects = {
-                        val progress = dampedDragAnimation.pressProgress
-                        blur(8f.dp.toPx() * (1f - progress))
-                        lens(
-                            5f.dp.toPx() * progress,
-                            10f.dp.toPx() * progress,
-                            chromaticAberration = true
-                        )
+            Modifier.heightIn(min = 48.dp)
+                .draggable(
+                    state = dragState,
+                    orientation = Orientation.Horizontal,
+                    enabled = enabled,
+                    reverseDirection = rtl,
+                    onDragStarted = {
+                        fraction = animation.value
+                        dragging = true
                     },
-                    highlight = {
-                        val progress = dampedDragAnimation.pressProgress
-                        Highlight.Ambient.copy(
-                            width = Highlight.Ambient.width / 1.5f,
-                            blurRadius = Highlight.Ambient.blurRadius / 1.5f,
-                            alpha = progress
-                        )
+                    onDragStopped = {
+                        dragging = false
+                        val selected = fraction >= .5f
+                        onCheckedChange(selected)
                     },
-                    shadow = {
-                        Shadow(
-                            radius = 4f.dp,
-                            color = Color.Black.copy(alpha = 0.05f)
-                        )
-                    },
-                    innerShadow = {
-                        val progress = dampedDragAnimation.pressProgress
-                        InnerShadow(
-                            radius = 4f.dp * progress,
-                            alpha = progress
-                        )
-                    },
-                    layerBlock = {
-                        scaleX = horizontalScale()
-                        scaleY = dampedDragAnimation.verticalScale(50f).coerceAtMost(1.65f)
-                    },
-                    onDrawSurface = {
-                        val progress = dampedDragAnimation.pressProgress
-                        drawCapsuleSurface(Color.White.copy(alpha = 1f - progress))
-                    },
-                    onDrawFront = {
-                        drawGlassEdge(GlassCapsule, .5f + .45f * dampedDragAnimation.pressProgress)
-                    }
                 )
-                .size(40f.dp, 24f.dp)
-        )
+                .alpha(if (enabled) 1f else .48f),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Box(
+                Modifier
+                    .layerBackdrop(track)
+                    .clip(Capsule())
+                    .drawBehind { drawRect(lerp(trackColor, accentColor, animation.value)) }
+                    .size(68.dp, 30.dp)
+            )
+            Box(
+                Modifier
+                    .graphicsLayer {
+                        val position = 2.dp.toPx() + dragWidth * (if (dragging) fraction else animation.value)
+                        translationX = if (rtl) -position else position
+                    }
+                    .controlLens(animation, ControlMaterial.Switch, Color.White, track)
+                    .size(42.dp, 26.dp)
+            )
+        }
     }
 }

@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import com.monetcarlos.monetsu.MonetSU
 import com.monetcarlos.monetsu.MonetSUApiConstants.*
 import com.monetcarlos.monetsu.manager.R
+import com.monetcarlos.monetsu.manager.glass.solidGlassBackground
 import com.monetcarlos.monetsu.manager.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -51,7 +52,10 @@ class RequestPermissionActivity : LocalizedActivity() {
                 filterTouchesWhenObscured = true
                 setContent {
                     val entrance = rememberDialogEntrance()
-                    Block(Modifier.padding(vertical = 12.dp).dialogEntrance(entrance)) {
+                    GlassPanel(
+                        Modifier.padding(vertical = 12.dp).dialogEntrance(entrance),
+                        backdrop = solidGlassBackground(paper())
+                    ) {
                         Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
                             verticalArrangement=Arrangement.spacedBy(12.dp)) {
                             Label("MonetSU",15,accent(),FontWeight.SemiBold)

@@ -1,176 +1,129 @@
 /*
- * Copyright 2025 Kyant.
- * From AndroidLiquidGlass 1.0.6, licensed under Apache License 2.0.
- * https://github.com/Kyant0/AndroidLiquidGlass/tree/1.0.6/catalog
- * Adapted package and app integration are part of Super Monet.
+ * Copyright 2025 Kyant
+ * Licensed under the Apache License, Version 2.0.
+ * See manager/src/main/assets/licenses/AndroidLiquidGlass.txt.
+ * Kesu adaptation: namespace and disabled state.
  */
 package com.monetcarlos.monetsu.manager.glass
 
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import android.os.Build
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import com.kyant.backdrop.Backdrop
-import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.effects.vibrancy
-import com.kyant.backdrop.shadow.Shadow
-import kotlin.math.abs
+import com.monetcarlos.monetsu.manager.canvasColor
 import kotlin.math.tanh
 
 @Composable
-internal fun LiquidIconButton(
-    backdrop: Backdrop,
-    label: String,
-    darkGlass: Boolean,
+internal fun LiquidButton(
     onClick: () -> Unit,
-    hdrIntensity: Float = 1f,
-    icon: @Composable () -> Unit
-) {
-    val scope = rememberCoroutineScope()
-    val highlight = remember(scope) { InteractiveHighlight(scope) }
-    val glassShadow = remember(darkGlass) { regularGlassShadow(darkGlass) }
-    Box(
-        Modifier.size(48.dp)
-            .semantics { contentDescription = label }
-            .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick)
-            .then(highlight.gestureModifier)
-            .padding(2.dp)
-            .regularGlassControl(
-                backdrop = backdrop,
-                darkGlass = darkGlass,
-                shadow = glassShadow,
-                pressProgress = { highlight.pressProgress },
-                layerBlock = {
-                    val lift = highlight.pressProgress * 3.dp.toPx()
-                    val drag = highlight.offset
-                    val width = size.width.coerceAtLeast(1f)
-                    val height = size.height.coerceAtLeast(1f)
-                    translationX = lift * tanh(drag.x / width)
-                    translationY = lift * tanh(drag.y / height)
-                    scaleX = 1f + lift / width
-                    scaleY = 1f + lift / height
-                }
-            )
-            .hdrGlassHighlight(LocalGlassHdr.current, intensity = hdrIntensity)
-            .then(if (darkGlass) highlight.modifier else highlight.lightModifier),
-        contentAlignment = Alignment.Center
-    ) { icon() }
-}
-
-@Composable
-fun LiquidButton(
-    onClick: () -> Unit,
-    backdrop: Backdrop,
     modifier: Modifier = Modifier,
-    isInteractive: Boolean = true,
-    tint: Color = Color.Unspecified,
-    surfaceColor: Color = Color.Unspecified,
-    castShadow: Boolean = true,
-    contentPadding: Dp = 16.dp,
     enabled: Boolean = true,
+    backdrop: Backdrop = currentGlassBackground(),
+    role: Role = Role.Button,
+    surfaceColor: Color = Color.Unspecified,
+    prominent: Boolean = false,
     content: @Composable RowScope.() -> Unit
 ) {
     val animationScope = rememberCoroutineScope()
-    val interactions = remember { MutableInteractionSource() }
-    val pressed by interactions.collectIsPressedAsState()
-    val clickProgress by animateFloatAsState(
-        if (isInteractive && enabled && pressed) 1f else 0f,
-        spring(.88f, if (pressed) 1450f else 460f)
-    )
+    val darkTheme = isSystemInDarkTheme()
+    val lightGlass = if (prominent || !surfaceColor.isSpecified || surfaceColor.alpha < .2f) !darkTheme
+        else surfaceColor.luminance() > .5f
 
     val interactiveHighlight = remember(animationScope) {
         InteractiveHighlight(
             animationScope = animationScope
         )
     }
-    // Reserve room inside the measured element for a press, including in clipped native containers.
-    val pressSpace = if (isInteractive) 2.dp else 0.dp
 
     Row(
         modifier
-            .clickable(
-                interactionSource = interactions,
-                enabled = enabled,
-                indication = if (isInteractive) null else LocalIndication.current,
-                role = Role.Button,
-                onClick = onClick
-            )
-            .height(48f.dp)
-            .padding(pressSpace)
-            .drawBackdrop(
+            .glassSurface(
+                shape = GlassCapsule,
                 backdrop = backdrop,
-                shape = { GlassCapsule },
                 effects = {
                     vibrancy()
                     blur(2.dp.toPx())
-                    lens(12.dp.toPx(), 24.dp.toPx())
+                    val depth = size.minDimension
+                    val press = if (enabled) interactiveHighlight.pressProgress.coerceIn(0f, 1f) else 0f
+                    // Use the button's own profile for both round icons and wide actions.
+                    capsuleLens(depth * .18f, depth * lerp(.26f, .39f, press))
+                    if (!surfaceColor.isSpecified || surfaceColor.alpha < .2f) {
+                        playbackGlass(lightGlass)
+                    }
                 },
-                highlight = null,
-                shadow = if (castShadow) ({ Shadow(radius = 12.dp, color = Color(0x15263143)) }) else null,
-                layerBlock = if (isInteractive && enabled) {
+                reflection = { if (prominent) .72f else 1f },
+                shadow = glassShadow(lightGlass),
+                transform = if (enabled) {
                     {
-                        val progress = maxOf(interactiveHighlight.pressProgress, clickProgress).coerceIn(0f, 1f)
-                        val room = pressSpace.toPx()
-                        val drift = room * progress * .55f
+                        val lift = interactiveHighlight.pressProgress * 3.dp.toPx()
                         val offset = interactiveHighlight.offset
-                        val dx = (.05f * offset.x).coerceIn(-drift, drift)
-                        val dy = (.05f * offset.y).coerceIn(-drift, drift)
-                        translationX = dx
-                        translationY = dy
-                        scaleX = 1f + 2f * (room - abs(dx)) * progress / size.width.coerceAtLeast(1f)
-                        scaleY = 1f + 2f * (room - abs(dy)) * progress / size.height.coerceAtLeast(1f)
+                        translationX = lift * tanh(offset.x / size.width.coerceAtLeast(1f))
+                        translationY = lift * tanh(offset.y / size.height.coerceAtLeast(1f))
+                        scaleX = 1f + lift / size.width.coerceAtLeast(1f)
+                        scaleY = 1f + lift / size.height.coerceAtLeast(1f)
                     }
-                } else {
-                    null
-                },
+                } else null,
                 onDrawSurface = {
-                    if (tint.isSpecified) {
-                        drawCapsuleSurface(tint, blendMode = BlendMode.Hue)
-                        drawCapsuleSurface(tint.copy(alpha = 0.75f))
-                    }
                     if (surfaceColor.isSpecified) {
-                        drawCapsuleSurface(surfaceColor)
+                        drawRect(if (prominent) surfaceColor.copy(alpha = .94f) else surfaceColor)
+                    } else if (Build.VERSION.SDK_INT < 33) {
+                        drawRect(glassFallback(lightGlass))
                     }
-                },
-                onDrawFront = { drawGlassEdge(GlassCapsule) }
+                }
+            )
+            .glassEdge(lightGlass, if (prominent) GlassFinish.Prominent else GlassFinish.Regular)
+            .hdrGlassHighlight(LocalGlassHdr.current)
+            .clickable(
+                enabled = enabled,
+                interactionSource = null,
+                indication = null,
+                role = role,
+                onClick = onClick
             )
             .then(
-                if (isInteractive && enabled) {
+                if (enabled) {
                     Modifier
-                        .then(interactiveHighlight.modifier)
+                        .then(
+                            if (lightGlass && !prominent) interactiveHighlight.lightModifier
+                            else interactiveHighlight.modifier
+                        )
                         .then(interactiveHighlight.gestureModifier)
                 } else {
                     Modifier
                 }
             )
-            .padding(horizontal = contentPadding),
-        horizontalArrangement = Arrangement.spacedBy(8f.dp, Alignment.CenterHorizontally),
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
         content = content
     )
+}
+
+@Composable
+internal fun LiquidIconButton(label: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
+    LiquidButton(
+        onClick = onClick,
+        modifier = Modifier.size(48.dp).padding(2.dp).semantics { contentDescription = label },
+        backdrop = solidGlassBackground(canvasColor())
+    ) { icon() }
 }

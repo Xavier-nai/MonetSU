@@ -10,3 +10,6 @@ Copyright (c) 2021 RikkaW, MIT License (api/LICENSE).
 Adapted components from Super Monet 2.2.22, including AndroidLiquidGlass
 Copyright 2025 Kyant, Apache License 2.0.
 License texts and attribution are included in the app under Settings.
+
+Liquid glass UI adapted from Kesu 1.3.0 by Xavier-nai for MonetSU.
+Includes modified AndroidLiquidGlass components by Kyant (Apache 2.0).

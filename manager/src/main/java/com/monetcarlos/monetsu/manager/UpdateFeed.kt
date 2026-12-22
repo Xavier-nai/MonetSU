@@ -10,7 +10,7 @@ internal object UpdateFeed {
     const val PROJECT = "https://github.com/$REPO"
     private const val RELEASES = "$PROJECT/releases"
     private const val LATEST_API = "https://api.github.com/repos/$REPO/releases/latest"
-    private val tagPattern = Regex("v?([0-9]{1,6})\\.([0-9]{1,6})\\.([0-9]{1,6})")
+    private val tagPattern = Regex("v?([0-9]{1,6})\\.([0-9]{1,6})\\.([0-9]{1,6})(?:-([0-9]{1,6}))?")
     private val redirects = setOf(301, 302, 303, 307, 308)
     internal const val AUTO = "check_updates_automatically"
     internal const val DAY_MS = 24 * 60 * 60 * 1000L
@@ -153,8 +153,8 @@ internal object UpdateFeed {
         val latest = tagPattern.matchEntire(tag)?.groupValues?.drop(1) ?: return null
         val current = tagPattern.matchEntire(installed)?.groupValues?.drop(1) ?: throw IOException("Unexpected installed version")
         val newer = latest.zip(current).firstNotNullOfOrNull { (available, own) ->
-            available.toInt().compareTo(own.toInt()).takeIf { it != 0 }
+            (available.toIntOrNull() ?: 0).compareTo(own.toIntOrNull() ?: 0).takeIf { it != 0 }
         }?.let { it > 0 } ?: false
-        return Release(tag, latest.joinToString("."), notes.trim().take(1500), newer)
+        return Release(tag, tag.removePrefix("v"), notes.trim().take(1500), newer)
     }
 }

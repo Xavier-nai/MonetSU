@@ -189,11 +189,6 @@
     <string name="ms_boot_root_hint">Setelah perangkat dibuka, mulai MonetSU dengan izin Root yang sudah diberikan.</string>
     <string name="ms_boot_modes">Mode mulai saat boot</string>
     <string name="ms_diag_offline_ready">Mulai luring siap</string>
-    <string name="ms_hdr_glass">Sorotan kaca HDR</string>
-    <string name="ms_hdr_glass_hint">Mencerahkan tepi kaca dan pantulan saat penggeser bilah bawah digeser</string>
-    <string name="ms_hdr_unavailable">Sorotan HDR memerlukan layar yang kompatibel dan Android 14 atau lebih baru</string>
-    <string name="ms_hdr_options">Latar opsi HDR</string>
-    <string name="ms_hdr_options_hint">Menambahkan sorotan HDR lembut ke latar putih opsi</string>
     <string name="ms_app_icon">Ikon aplikasi</string>
     <string name="ms_app_icon_custom">Ikon kustom</string>
     <string name="ms_app_icon_custom_hint">Pilih foto untuk pintasan di layar utama.</string>

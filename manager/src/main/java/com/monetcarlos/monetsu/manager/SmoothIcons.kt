@@ -24,8 +24,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.kyant.shapes.RoundedRectangle
-import com.monetcarlos.monetsu.manager.glass.GlassHdr
-import com.monetcarlos.monetsu.manager.glass.HdrOptionFill
 
 private fun smoothPath(width: Float, height: Float, shape: RoundedRectangle): Path {
     return when (val outline = shape.createOutline(

@@ -263,7 +263,6 @@ class MainActivity : LocalizedActivity() {
         }
         reload()
     }
-    private val hdr by lazy { GlassHdr(this) }
 
     private val superMonet = "com.monetcarlos.supermonet"
     private val releases = android.net.Uri.parse("https://gitee.com/monetcarlos/super-monet-catalog/releases")
@@ -396,7 +395,7 @@ class MainActivity : LocalizedActivity() {
             }
         }
         setContentView(ComposeView(this).apply { setContent {
-            CompositionLocalProvider(LocalGlassHdr provides hdr) { PageUnderlay(taskId) { Screen() } }
+            PageUnderlay(taskId) { Screen() }
         } })
         MonetSU.addBinderReceivedListenerSticky(connected)
         MonetSU.addBinderDeadListener(disconnected)
@@ -431,12 +430,10 @@ class MainActivity : LocalizedActivity() {
         compatCanInstall = packageManager.canRequestPackageInstalls()
         LauncherDestination.publish(this)
         hasSuperMonet = packageManager.getLaunchIntentForPackage(superMonet) != null
-        hdr.applyPreferences()
         applyRecentsPreference()
         reload()
         checkForUpdate(manual = false)
     }
-    override fun onStop() { hdr.stop(); super.onStop() }
     override fun onDestroy() {
         detailPage?.back?.remove()
         MonetSUSettings.getPreferences().unregisterOnSharedPreferenceChangeListener(iconPreferenceListener)
@@ -911,7 +908,6 @@ class MainActivity : LocalizedActivity() {
             val isSelected = c.granted && selected?.contains(c.uid) == true
             val row = Modifier.fillMaxWidth().clip(cardShape)
                 .background(if (isSelected) accent().copy(alpha = .12f) else paper())
-                .then(if (isSelected) Modifier else Modifier.hdrOptionFill(LocalGlassHdr.current))
             val rowInteraction = if (selected != null && c.supportsAuthorization) {
                 row.toggleable(isSelected, enabled = c.granted, role = Role.Checkbox) { enabled ->
                     selection = selection?.let { if (enabled) it + c.uid else it - c.uid }
@@ -1264,15 +1260,6 @@ class MainActivity : LocalizedActivity() {
                 Rule()
                 Line(stringResource(R.string.ms_gender_personalization), stringResource(serviceSubjectGender.label)) {
                     openSheet(Sheet.SERVICE_SUBJECT_GENDER)
-                }
-            }
-            Block {
-                PreferenceFlag(MonetSUSettings.GLASS_HDR_HIGHLIGHTS, false, R.string.ms_hdr_glass, R.string.ms_hdr_glass_hint, hdr::applyPreferences)
-                Rule()
-                PreferenceFlag(MonetSUSettings.HDR_OPTION_BACKGROUNDS, false, R.string.ms_hdr_options, R.string.ms_hdr_options_hint, hdr::applyPreferences)
-                if (!hdr.supported()) {
-                    Label(stringResource(R.string.ms_hdr_unavailable), 13, muted(),
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
                 }
             }
             Block {

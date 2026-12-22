@@ -221,6 +221,6 @@ internal fun LiquidBottomTabs(
         Box(lens.graphicsLayer {
             scaleX = geometry.lensScaleX(lift)
             scaleY = geometry.lensScaleY(lift)
-        }.glassEdge(light) { lift }.hdrGlassHighlight(LocalGlassHdr.current) { lift })
+        }.glassEdge(light) { lift })
     }
 }

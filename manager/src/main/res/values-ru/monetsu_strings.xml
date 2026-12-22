@@ -189,11 +189,6 @@
     <string name="ms_boot_root_hint">После разблокировки MonetSU запустится с уже выданным разрешением Root.</string>
     <string name="ms_boot_modes">Режим автозапуска</string>
     <string name="ms_diag_offline_ready">Запуск без Wi-Fi готов</string>
-    <string name="ms_hdr_glass">HDR-блики на стекле</string>
-    <string name="ms_hdr_glass_hint">При перетаскивании ползунка нижней панели края стекла и отражения становятся ярче</string>
-    <string name="ms_hdr_unavailable">Для HDR-бликов нужен совместимый дисплей и Android 14 или новее</string>
-    <string name="ms_hdr_options">HDR-фон настроек</string>
-    <string name="ms_hdr_options_hint">Добавляет мягкие HDR-блики на белый фон настроек</string>
     <string name="ms_app_icon">Значок приложения</string>
     <string name="ms_app_icon_custom">Свой значок</string>
     <string name="ms_app_icon_custom_hint">Выберите фото для ярлыка на главном экране.</string>

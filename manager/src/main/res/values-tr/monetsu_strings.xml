@@ -189,11 +189,6 @@
     <string name="ms_boot_root_hint">İlk kilit açıldıktan sonra mevcut Root izniyle MonetSU başlatılır.</string>
     <string name="ms_boot_modes">Açılış modu</string>
     <string name="ms_diag_offline_ready">Çevrimdışı başlatma hazır</string>
-    <string name="ms_hdr_glass">HDR cam vurguları</string>
-    <string name="ms_hdr_glass_hint">Alt çubuk kaydırıcısı sürüklenirken cam kenarlarını ve yansımaları aydınlatır</string>
-    <string name="ms_hdr_unavailable">HDR vurguları için uyumlu bir ekran ve Android 14 veya üzeri gerekir</string>
-    <string name="ms_hdr_options">HDR seçenek arka planları</string>
-    <string name="ms_hdr_options_hint">Beyaz seçenek arka planlarına yumuşak bir HDR vurgusu ekler</string>
     <string name="ms_app_icon">Uygulama simgesi</string>
     <string name="ms_app_icon_custom">Özel simge</string>
     <string name="ms_app_icon_custom_hint">Ana ekran kısayolu için bir fotoğraf seçin.</string>

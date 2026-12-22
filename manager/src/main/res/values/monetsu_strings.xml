@@ -189,11 +189,6 @@
     <string name="ms_boot_root_hint">After unlock, start MonetSU with an existing Root grant.</string>
     <string name="ms_boot_modes">Boot startup mode</string>
     <string name="ms_diag_offline_ready">Offline startup is ready</string>
-    <string name="ms_hdr_glass">HDR glass highlights</string>
-    <string name="ms_hdr_glass_hint">Brightens the glass edges and reflections while dragging the bottom bar slider</string>
-    <string name="ms_hdr_unavailable">HDR highlights require a compatible display and Android 14 or later</string>
-    <string name="ms_hdr_options">HDR option backgrounds</string>
-    <string name="ms_hdr_options_hint">Adds a soft HDR highlight to white option backgrounds</string>
     <string name="ms_app_icon">App icon</string>
     <string name="ms_app_icon_custom">Custom icon</string>
     <string name="ms_app_icon_custom_hint">Choose a photo for a home-screen shortcut.</string>

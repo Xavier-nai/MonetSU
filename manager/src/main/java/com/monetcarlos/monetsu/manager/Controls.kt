@@ -52,7 +52,7 @@ internal val cardShape = RoundedRectangle(25.dp)
 
 @Composable internal fun Block(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxWidth().clip(cardShape).background(paper()).hdrOptionFill(LocalGlassHdr.current),
+        modifier.fillMaxWidth().clip(cardShape).background(paper()),
         content = content,
     )
 }

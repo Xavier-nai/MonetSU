@@ -189,11 +189,6 @@
     <string name="ms_boot_root_hint">بعد فك القفل، يبدأ MonetSU باستخدام إذن Root الممنوح مسبقًا.</string>
     <string name="ms_boot_modes">وضع بدء التشغيل عند الإقلاع</string>
     <string name="ms_diag_offline_ready">التشغيل بلا اتصال جاهز</string>
-    <string name="ms_hdr_glass">لمعان الزجاج بتقنية HDR</string>
-    <string name="ms_hdr_glass_hint">يزيد إضاءة الحواف الزجاجية والانعكاسات عند سحب شريط التمرير السفلي</string>
-    <string name="ms_hdr_unavailable">يتطلب لمعان HDR شاشة متوافقة وإصدار Android 14 أو أحدث</string>
-    <string name="ms_hdr_options">خلفيات الخيارات بتقنية HDR</string>
-    <string name="ms_hdr_options_hint">يضيف لمعان HDR خفيفًا إلى الخلفيات البيضاء للخيارات</string>
     <string name="ms_app_icon">أيقونة التطبيق</string>
     <string name="ms_app_icon_custom">أيقونة مخصصة</string>
     <string name="ms_app_icon_custom_hint">اختر صورة لاختصار على الشاشة الرئيسية.</string>

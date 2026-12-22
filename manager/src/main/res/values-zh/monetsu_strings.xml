@@ -189,11 +189,6 @@
     <string name="ms_boot_root_hint">首次解锁后，使用已授予的 Root 权限启动 MonetSU</string>
     <string name="ms_boot_modes">开机启动模式</string>
     <string name="ms_diag_offline_ready">已准备好离线启动</string>
-    <string name="ms_hdr_glass">HDR 玻璃高光</string>
-    <string name="ms_hdr_glass_hint">增强玻璃边缘，以及拖动底栏滑块时的折射高光</string>
-    <string name="ms_hdr_unavailable">HDR 玻璃高光需要支持 HDR 的屏幕和 Android 14 或更高版本</string>
-    <string name="ms_hdr_options">HDR 选项背景</string>
-    <string name="ms_hdr_options_hint">给白底选项和列表组加一层柔和的 HDR 高光</string>
     <string name="ms_app_icon">应用图标</string>
     <string name="ms_app_icon_custom">自定义图标</string>
     <string name="ms_app_icon_custom_hint">从相册选择图片，添加为桌面快捷方式</string>

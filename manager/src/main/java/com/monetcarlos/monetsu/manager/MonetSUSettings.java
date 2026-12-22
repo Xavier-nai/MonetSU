@@ -23,8 +23,6 @@ public class MonetSUSettings {
     public static final String NIGHT_MODE = "night_mode";
     public static final String LANGUAGE = "language";
     public static final String KEEP_START_ON_BOOT = "start_on_boot";
-    public static final String GLASS_HDR_HIGHLIGHTS = "glass_hdr_highlights";
-    public static final String HDR_OPTION_BACKGROUNDS = "hdr_option_backgrounds";
     public static final String ROOT_DROP_TO_SHELL = "root_drop_to_shell";
     public static final String HIDE_FROM_RECENTS = "hide_from_recents";
 

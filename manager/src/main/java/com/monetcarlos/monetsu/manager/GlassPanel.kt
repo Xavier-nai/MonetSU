@@ -23,7 +23,7 @@ internal fun GlassPanel(
     val dark = isSystemInDarkTheme()
     val radius = if (alert) 34.dp else 38.dp
     val shape = RoundedRectangle(radius)
-    val surface = if (dark) Color(0xFF1C1C1E) else Color.White
+    val surface = paper()
     val tint = surface.copy(alpha = when {
         opaque -> 1f
         alert -> if (dark) .76f else .73f
@@ -40,7 +40,7 @@ internal fun GlassPanel(
                 lens(12.dp.toPx(), 17.dp.toPx(), radius.toPx())
             },
             onDrawSurface = { drawRect(tint) }
-        ).hdrOptionFill(LocalGlassHdr.current).drawWithCache {
+        ).drawWithCache {
             val edge = shape.createOutline(size, layoutDirection, this)
             val bright = Color.White.copy(if (dark) .26f else .8f)
             val sides = Color.Black.copy(if (dark) .30f else .18f)

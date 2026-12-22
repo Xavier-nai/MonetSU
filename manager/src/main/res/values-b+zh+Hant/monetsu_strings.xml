@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ms_about">關於 MonestSU-美化版</string>
+    <string name="ms_about">關於 MonetSU-美化版</string>
     <string name="ms_about_details">可透過無線偵錯、ADB 或 Root 啟動。請只授權你信任的應用程式</string>
     <string name="ms_allow_always">一律允許</string>
     <string name="ms_allow_details">此應用程式可用 %1$s 權限執行指令、讀取資料及更改系統設定。請只授權你信任的應用程式</string>
@@ -35,14 +35,15 @@
     <string name="ms_developer_hint">管理無線偵錯及 USB 偵錯</string>
     <string name="ms_developer_options">開發人員選項</string>
     <string name="ms_discovery_failed">無法搜尋無線偵錯服務</string>
-    <string name="ms_download_super">前往 Gitee 下載超級莫奈</string>
+    <string name="ms_download_kesu">下載 Kesu</string>
+    <string name="ms_kesu_download_prompt">手機上未安裝 Kesu，是否要前往瀏覽器從 Gitee 下載？</string>
+    <string name="ms_kesu_browser">前往瀏覽器</string>
     <string name="ms_enable_developer">請先在系統設定中開啟開發人員選項</string>
     <string name="ms_export_done">已匯出兩個檔案</string>
     <string name="ms_export_exists">已有同名檔案，請選擇空資料夾</string>
     <string name="ms_export_failed">匯出失敗，請檢查目的資料夾</string>
     <string name="ms_export_files">匯出檔案</string>
     <string name="ms_follow_system">跟隨系統</string>
-    <string name="ms_gitee_releases">Gitee 發行頁</string>
     <string name="ms_github">GitHub 儲存庫</string>
     <string name="ms_hide_details">收合詳細記錄</string>
     <string name="ms_home">首頁</string>
@@ -55,7 +56,7 @@
     <string name="ms_notification_hint">配對時請在 MonetSU 通知中輸入系統顯示的六位數配對碼</string>
     <string name="ms_notification_settings">開啟通知設定</string>
     <string name="ms_open_developer">開啟開發人員選項</string>
-    <string name="ms_open_super">開啟超級莫奈</string>
+    <string name="ms_open_kesu">開啟 Kesu</string>
     <string name="ms_pair">配對</string>
     <string name="ms_pair_failed_hint">請在無線偵錯中開啟新的配對碼，再試一次</string>
     <string name="ms_pair_now">前往配對</string>
@@ -94,8 +95,7 @@
     <string name="ms_stop_hint">已授權的應用程式將暫時無法呼叫 MonetSU，授權記錄會保留</string>
     <string name="ms_stop_service">停止服務</string>
     <string name="ms_stopped">服務未啟動</string>
-    <string name="ms_super_open_failed">暫時無法開啟超級莫奈</string>
-    <string name="ms_super_tools">超級工具</string>
+    <string name="ms_kesu_open_failed">暫時無法開啟 Kesu</string>
     <string name="ms_terminal">終端機工具</string>
     <string name="ms_terminal_step_export">將 rish 和 rish_monetsu.dex 匯出至空資料夾</string>
     <string name="ms_terminal_step_package">使用文字編輯器開啟 rish，將 PKG 改成終端機應用程式的套件名稱，例如 com.termux</string>
@@ -199,9 +199,9 @@
     <string name="ms_update_auto">自動檢查更新</string>
     <string name="ms_update_checking">正在檢查…</string>
     <string name="ms_update_check">檢查更新</string>
-    <string name="ms_update_available">MonestSU-美化版 %1$s 已推出</string>
+    <string name="ms_update_available">MonetSU-美化版 %1$s 已推出</string>
     <string name="ms_update_download">下載 APK</string>
-    <string name="ms_update_apk_pending">MonestSU-美化版 %1$s 已發佈，此管道的 APK 暫時無法下載</string>
+    <string name="ms_update_apk_pending">MonetSU-美化版 %1$s 已發佈，此管道的 APK 暫時無法下載</string>
     <string name="ms_update_open">查看發行版本</string>
     <string name="ms_update_latest">目前已是最新可用版本</string>
     <string name="ms_update_error">檢查更新失敗，請稍後再試</string>

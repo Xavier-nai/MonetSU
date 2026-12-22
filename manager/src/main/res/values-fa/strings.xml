@@ -2,7 +2,7 @@
 <!-- Modified for MonetSU by MonetCarlos. See NOTICE. -->
 
 <resources>
-    <string name="app_name" translatable="false">MonestSU-美化版</string>
+    <string name="app_name" translatable="false">MonetSU-美化版</string>
     <!-- To translators: you can leave your here -->
     <string name="translation_contributors">@Fardin_Ahmadyy</string>
     <!-- Home - Status -->

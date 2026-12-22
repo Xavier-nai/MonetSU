@@ -15,7 +15,7 @@ internal enum class LauncherDestination(
     @param:StringRes val label: Int,
     @param:DrawableRes val icon: Int,
 ) {
-    SUPER_TOOLS("super_tools", R.string.ms_super_tools, R.drawable.ic_shortcut_tools),
+    KESU("super_tools", R.string.ms_kesu, R.drawable.ic_shortcut_tools),
     AUTHORIZATION("authorization", R.string.ms_authorization, R.drawable.ic_shortcut_access),
     DEVELOPER_OPTIONS("developer_options", R.string.ms_developer_options, R.drawable.ic_shortcut_developer),
     CRASH_LOG("crash_log", R.string.ms_crash_log, R.drawable.ic_shortcut_crash_log);

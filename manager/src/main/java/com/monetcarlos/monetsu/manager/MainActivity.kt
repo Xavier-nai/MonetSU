@@ -142,6 +142,7 @@ private enum class Sheet(@StringRes val title: Int) {
     APP_ICON(R.string.ms_app_icon),
     APP_ICON_PIN(R.string.ms_app_icon_pin_title),
     UPDATES(R.string.ms_update_title),
+    KESU_DOWNLOAD(R.string.ms_download_kesu),
     BOOT_MODE(R.string.ms_boot_modes),
     LANGUAGE(R.string.ms_language),
     SERVICE_SUBJECT_GENDER(R.string.ms_gender_personalization),
@@ -276,9 +277,8 @@ class MainActivity : LocalizedActivity() {
         reload()
     }
 
-    private val superMonet = "com.monetcarlos.supermonet"
-    private val releases = android.net.Uri.parse("https://gitee.com/monetcarlos/super-monet-catalog/releases")
-    private var hasSuperMonet by mutableStateOf(false)
+    private val kesuPackage = "com.xavier.kesu"
+    private val kesuDownload = android.net.Uri.parse("https://gitee.com/xavi0/kesu/releases/download/latest/Kesu.apk")
     private var activatingAdb by mutableStateOf(false)
     private var stoppingAdb by mutableStateOf(false)
 
@@ -292,17 +292,24 @@ class MainActivity : LocalizedActivity() {
         }
     }
 
-    private fun openSuperMonet() {
-        val launch = packageManager.getLaunchIntentForPackage(superMonet)
-        if (launch == null) {
-            openWebLink(releases, getString(R.string.ms_gitee_releases))
-            return
-        }
+    private fun openKesu() {
         try {
-            startActivity(launch)
+            val launch = packageManager.getLaunchIntentForPackage(kesuPackage)
+            if (launch != null) {
+                startActivity(launch)
+                return
+            }
+            // A disabled app has no launcher intent but is still installed.
+            packageManager.getApplicationInfo(kesuPackage, 0)
+        } catch (_: PackageManager.NameNotFoundException) {
+            openSheet(Sheet.KESU_DOWNLOAD)
+            return
         } catch (_: ActivityNotFoundException) {
-            toast(getString(R.string.ms_super_open_failed))
+            // The launcher may disappear between resolution and start.
+        } catch (_: SecurityException) {
+            // Device policy can block launching an installed app.
         }
+        toast(getString(R.string.ms_kesu_open_failed))
     }
 
     private fun toast(s:String) = Toast.makeText(this,s,Toast.LENGTH_SHORT).show()
@@ -425,7 +432,7 @@ class MainActivity : LocalizedActivity() {
         intent.action = Intent.ACTION_MAIN
         dismissSheet()
         when (destination) {
-            LauncherDestination.SUPER_TOOLS -> openSuperMonet()
+            LauncherDestination.KESU -> openKesu()
             LauncherDestination.AUTHORIZATION -> openAuthorization()
             LauncherDestination.DEVELOPER_OPTIONS -> developerOptions()
             LauncherDestination.CRASH_LOG -> startActivity(Intent(this, CrashLogActivity::class.java))
@@ -442,7 +449,6 @@ class MainActivity : LocalizedActivity() {
         shizukuCompatState = ShizukuCompat.state(this)
         compatCanInstall = packageManager.canRequestPackageInstalls()
         LauncherDestination.publish(this)
-        hasSuperMonet = packageManager.getLaunchIntentForPackage(superMonet) != null
         applyRecentsPreference()
         reload()
         checkForUpdate(manual = false)
@@ -646,7 +652,7 @@ class MainActivity : LocalizedActivity() {
                 }
                 Line(stringResource(R.string.ms_terminal),stringResource(R.string.ms_terminal_subtitle)) { startActivity(Intent(this@MainActivity,ShellTutorialActivity::class.java)) }
                 Rule()
-                Line(stringResource(R.string.ms_super_tools),if(hasSuperMonet) stringResource(R.string.ms_open_super) else stringResource(R.string.ms_download_super), click = ::openSuperMonet)
+                Line(stringResource(R.string.ms_kesu), stringResource(R.string.ms_open_kesu), click = ::openKesu)
                 if (activeService != null) {
                     Rule()
                     Line(stringResource(R.string.ms_freeze_apps), stringResource(R.string.ms_freeze_home_detail)) {
@@ -1585,6 +1591,12 @@ class MainActivity : LocalizedActivity() {
                 ) {
                     Label(document ?: stringResource(current.title), 22, weight = FontWeight.Bold)
                     when(current) {
+                        Sheet.KESU_DOWNLOAD -> {
+                            Label(stringResource(R.string.ms_kesu_download_prompt), 16)
+                            Action(stringResource(R.string.ms_kesu_browser), Modifier.fillMaxWidth(), primary = true) {
+                                afterSheetClosed { openWebLink(kesuDownload, getString(R.string.ms_download_kesu)) }
+                            }
+                        }
                         Sheet.UPDATES -> {
                             Label(stringResource(R.string.ms_update_channel), 15, muted())
                             Label("GitHub · " + UpdateFeed.REPO, 16, weight = FontWeight.Medium)
@@ -1854,6 +1866,8 @@ class MainActivity : LocalizedActivity() {
                     }
                     if (current == Sheet.ADB_STOP) {
                         Action(stringResource(R.string.ms_adb_service_keep), Modifier.fillMaxWidth(), click = close)
+                    } else if (current == Sheet.KESU_DOWNLOAD) {
+                        Action(stringResource(android.R.string.cancel), Modifier.fillMaxWidth(), click = close)
                     } else GlassCloseButton(close)
                 }
                 if (scroll.canScrollBackward) {

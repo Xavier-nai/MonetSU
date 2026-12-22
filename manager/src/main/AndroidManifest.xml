@@ -37,7 +37,7 @@
 
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
-        <package android:name="com.monetcarlos.supermonet" />
+        <package android:name="com.xavier.kesu" />
         <package android:name="com.omarea.vtools" />
         <package android:name="me.piebridge.brevent" />
         <package android:name="com.topjohnwu.magisk" />

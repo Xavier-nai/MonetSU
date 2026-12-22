@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ms_about">Tentang MonestSU-美化版</string>
+    <string name="ms_about">Tentang MonetSU-美化版</string>
     <string name="ms_about_details">Mulai melalui debugging nirkabel, ADB, atau Root. Berikan akses hanya ke aplikasi tepercaya.</string>
     <string name="ms_allow_always">Selalu izinkan</string>
     <string name="ms_allow_details">Aplikasi ini dapat memakai hak %1$s untuk menjalankan perintah, membaca data, dan mengubah setelan sistem. Izinkan hanya jika Anda memercayainya.</string>
@@ -35,14 +35,15 @@
     <string name="ms_developer_hint">Kelola debugging nirkabel dan USB</string>
     <string name="ms_developer_options">Opsi pengembang</string>
     <string name="ms_discovery_failed">Debugging nirkabel tidak dapat ditemukan.</string>
-    <string name="ms_download_super">Unduh Super Monet di Gitee</string>
+    <string name="ms_download_kesu">Unduh Kesu</string>
+    <string name="ms_kesu_download_prompt">Kesu belum terpasang. Buka browser untuk mengunduhnya dari Gitee?</string>
+    <string name="ms_kesu_browser">Buka browser</string>
     <string name="ms_enable_developer">Aktifkan opsi pengembang di setelan sistem terlebih dahulu.</string>
     <string name="ms_export_done">Kedua file telah diekspor.</string>
     <string name="ms_export_exists">File bernama sama sudah ada. Pilih folder kosong.</string>
     <string name="ms_export_failed">Ekspor gagal. Periksa folder tujuan.</string>
     <string name="ms_export_files">Ekspor file</string>
     <string name="ms_follow_system">Ikuti sistem</string>
-    <string name="ms_gitee_releases">Rilis Gitee</string>
     <string name="ms_github">Repositori GitHub</string>
     <string name="ms_hide_details">Sembunyikan detail</string>
     <string name="ms_home">Beranda</string>
@@ -55,7 +56,7 @@
     <string name="ms_notification_hint">Masukkan kode penyandingan sistem pada notifikasi MonetSU.</string>
     <string name="ms_notification_settings">Buka setelan notifikasi</string>
     <string name="ms_open_developer">Buka opsi pengembang</string>
-    <string name="ms_open_super">Buka Super Monet</string>
+    <string name="ms_open_kesu">Buka Kesu</string>
     <string name="ms_pair">Sandingkan</string>
     <string name="ms_pair_failed_hint">Buka kode penyandingan baru di debugging nirkabel dan coba lagi.</string>
     <string name="ms_pair_now">Sandingkan sekarang</string>
@@ -94,8 +95,7 @@
     <string name="ms_stop_hint">Aplikasi kehilangan akses sampai layanan dimulai lagi. Izin aplikasi akan disimpan.</string>
     <string name="ms_stop_service">Hentikan layanan</string>
     <string name="ms_stopped">Layanan belum dimulai</string>
-    <string name="ms_super_open_failed">Super Monet tidak dapat dibuka.</string>
-    <string name="ms_super_tools">Alat Super</string>
+    <string name="ms_kesu_open_failed">Kesu tidak dapat dibuka.</string>
     <string name="ms_terminal">Alat terminal</string>
     <string name="ms_terminal_step_export">Ekspor rish dan rish_monetsu.dex ke folder kosong.</string>
     <string name="ms_terminal_step_package">Buka rish dengan editor teks dan ganti PKG dengan paket aplikasi terminal, misalnya com.termux.</string>
@@ -199,9 +199,9 @@
     <string name="ms_update_auto">Periksa secara otomatis</string>
     <string name="ms_update_checking">Memeriksa…</string>
     <string name="ms_update_check">Periksa pembaruan</string>
-    <string name="ms_update_available">MonestSU-美化版 %1$s tersedia</string>
+    <string name="ms_update_available">MonetSU-美化版 %1$s tersedia</string>
     <string name="ms_update_download">Unduh APK</string>
-    <string name="ms_update_apk_pending">MonestSU-美化版 %1$s telah dirilis. APK belum tersedia di kanal ini.</string>
+    <string name="ms_update_apk_pending">MonetSU-美化版 %1$s telah dirilis. APK belum tersedia di kanal ini.</string>
     <string name="ms_update_open">Buka rilis</string>
     <string name="ms_update_latest">Anda sudah menggunakan versi terbaru yang tersedia.</string>
     <string name="ms_update_error">Pembaruan tidak dapat diperiksa. Coba lagi nanti.</string>

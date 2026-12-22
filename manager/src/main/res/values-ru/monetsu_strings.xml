@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ms_about">О MonestSU-美化版</string>
+    <string name="ms_about">О MonetSU-美化版</string>
     <string name="ms_about_details">Запуск через беспроводную отладку, ADB или Root. Разрешайте доступ только доверенным приложениям.</string>
     <string name="ms_allow_always">Разрешать всегда</string>
     <string name="ms_allow_details">Приложение сможет выполнять команды, читать данные и менять настройки системы с правами %1$s. Разрешайте доступ только доверенным приложениям.</string>
@@ -35,14 +35,15 @@
     <string name="ms_developer_hint">Управление беспроводной отладкой и отладкой по USB</string>
     <string name="ms_developer_options">Для разработчиков</string>
     <string name="ms_discovery_failed">Не удалось найти службу беспроводной отладки.</string>
-    <string name="ms_download_super">Скачать Super Monet на Gitee</string>
+    <string name="ms_download_kesu">Скачать Kesu</string>
+    <string name="ms_kesu_download_prompt">Kesu не установлен. Открыть браузер для загрузки с Gitee?</string>
+    <string name="ms_kesu_browser">Открыть браузер</string>
     <string name="ms_enable_developer">Сначала включите параметры разработчика в настройках системы.</string>
     <string name="ms_export_done">Оба файла экспортированы.</string>
     <string name="ms_export_exists">Файлы с такими именами уже есть. Выберите пустую папку.</string>
     <string name="ms_export_failed">Не удалось экспортировать файлы. Проверьте папку назначения.</string>
     <string name="ms_export_files">Экспортировать файлы</string>
     <string name="ms_follow_system">Как в системе</string>
-    <string name="ms_gitee_releases">Релизы на Gitee</string>
     <string name="ms_github">Репозиторий GitHub</string>
     <string name="ms_hide_details">Скрыть подробности</string>
     <string name="ms_home">Главная</string>
@@ -55,7 +56,7 @@
     <string name="ms_notification_hint">Введите системный код сопряжения в уведомлении MonetSU.</string>
     <string name="ms_notification_settings">Открыть настройки уведомлений</string>
     <string name="ms_open_developer">Открыть настройки разработчика</string>
-    <string name="ms_open_super">Открыть Super Monet</string>
+    <string name="ms_open_kesu">Открыть Kesu</string>
     <string name="ms_pair">Сопряжение</string>
     <string name="ms_pair_failed_hint">Откройте новый код в настройках беспроводной отладки и повторите попытку.</string>
     <string name="ms_pair_now">Выполнить сопряжение</string>
@@ -94,8 +95,7 @@
     <string name="ms_stop_hint">Приложения потеряют доступ до нового запуска службы. Выданные разрешения сохранятся.</string>
     <string name="ms_stop_service">Остановить службу</string>
     <string name="ms_stopped">Служба не запущена</string>
-    <string name="ms_super_open_failed">Не удалось открыть Super Monet.</string>
-    <string name="ms_super_tools">Инструменты Super Monet</string>
+    <string name="ms_kesu_open_failed">Не удалось открыть Kesu.</string>
     <string name="ms_terminal">Инструменты терминала</string>
     <string name="ms_terminal_step_export">Экспортируйте rish и rish_monetsu.dex в пустую папку.</string>
     <string name="ms_terminal_step_package">Откройте rish в редакторе и замените PKG на пакет терминала, например com.termux.</string>
@@ -199,9 +199,9 @@
     <string name="ms_update_auto">Проверять автоматически</string>
     <string name="ms_update_checking">Проверка…</string>
     <string name="ms_update_check">Проверить обновления</string>
-    <string name="ms_update_available">Доступна версия MonestSU-美化版 %1$s</string>
+    <string name="ms_update_available">Доступна версия MonetSU-美化版 %1$s</string>
     <string name="ms_update_download">Скачать APK</string>
-    <string name="ms_update_apk_pending">MonestSU-美化版 %1$s выпущен. APK пока недоступен в этом канале.</string>
+    <string name="ms_update_apk_pending">MonetSU-美化版 %1$s выпущен. APK пока недоступен в этом канале.</string>
     <string name="ms_update_open">Открыть выпуск</string>
     <string name="ms_update_latest">Установлена последняя доступная версия.</string>
     <string name="ms_update_error">Не удалось проверить обновления. Повторите попытку позже.</string>

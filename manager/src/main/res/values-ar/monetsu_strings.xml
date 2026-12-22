@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ms_about">حول MonestSU-美化版</string>
+    <string name="ms_about">حول MonetSU-美化版</string>
     <string name="ms_about_details">ابدأ عبر التصحيح اللاسلكي أو ADB أو Root. امنح الإذن للتطبيقات التي تثق بها فقط.</string>
     <string name="ms_allow_always">السماح دائمًا</string>
     <string name="ms_allow_details">يمكن لهذا التطبيق استخدام صلاحيات %1$s لتنفيذ الأوامر وقراءة البيانات وتغيير إعدادات النظام. اسمح له فقط إذا كنت تثق به.</string>
@@ -35,14 +35,15 @@
     <string name="ms_developer_hint">إدارة التصحيح اللاسلكي وتصحيح USB</string>
     <string name="ms_developer_options">خيارات المطوّر</string>
     <string name="ms_discovery_failed">تعذّر العثور على خدمة التصحيح اللاسلكي.</string>
-    <string name="ms_download_super">تنزيل Super Monet من Gitee</string>
+    <string name="ms_download_kesu">تنزيل Kesu</string>
+    <string name="ms_kesu_download_prompt">تطبيق Kesu غير مثبّت. هل تريد فتح المتصفح لتنزيله من Gitee؟</string>
+    <string name="ms_kesu_browser">فتح المتصفح</string>
     <string name="ms_enable_developer">فعّل خيارات المطوّر في إعدادات النظام أولًا.</string>
     <string name="ms_export_done">تم تصدير الملفين.</string>
     <string name="ms_export_exists">توجد ملفات بالأسماء نفسها. اختر مجلدًا فارغًا.</string>
     <string name="ms_export_failed">فشل التصدير. تحقّق من المجلد الوجهة.</string>
     <string name="ms_export_files">تصدير الملفات</string>
     <string name="ms_follow_system">اتباع النظام</string>
-    <string name="ms_gitee_releases">إصدارات Gitee</string>
     <string name="ms_github">مستودع GitHub</string>
     <string name="ms_hide_details">إخفاء التفاصيل</string>
     <string name="ms_home">الرئيسية</string>
@@ -55,7 +56,7 @@
     <string name="ms_notification_hint">أدخل رمز الاقتران الذي يعرضه النظام في إشعار MonetSU.</string>
     <string name="ms_notification_settings">فتح إعدادات الإشعارات</string>
     <string name="ms_open_developer">فتح خيارات المطوّر</string>
-    <string name="ms_open_super">فتح Super Monet</string>
+    <string name="ms_open_kesu">فتح Kesu</string>
     <string name="ms_pair">اقتران</string>
     <string name="ms_pair_failed_hint">افتح رمز اقتران جديدًا في التصحيح اللاسلكي ثم أعد المحاولة.</string>
     <string name="ms_pair_now">الاقتران الآن</string>
@@ -94,8 +95,7 @@
     <string name="ms_stop_hint">ستفقد التطبيقات الوصول حتى تشغيل الخدمة مجددًا. ستُحفظ أذوناتها.</string>
     <string name="ms_stop_service">إيقاف الخدمة</string>
     <string name="ms_stopped">الخدمة متوقفة</string>
-    <string name="ms_super_open_failed">تعذّر فتح Super Monet.</string>
-    <string name="ms_super_tools">الأدوات الفائقة</string>
+    <string name="ms_kesu_open_failed">تعذّر فتح Kesu.</string>
     <string name="ms_terminal">أدوات الطرفية</string>
     <string name="ms_terminal_step_export">صدّر rish وrish_monetsu.dex إلى مجلد فارغ.</string>
     <string name="ms_terminal_step_package">افتح rish في محرّر نصوص واستبدل PKG باسم حزمة تطبيق الطرفية، مثل com.termux.</string>
@@ -199,9 +199,9 @@
     <string name="ms_update_auto">التحقق تلقائيًا</string>
     <string name="ms_update_checking">جارٍ التحقق…</string>
     <string name="ms_update_check">التحقق من التحديثات</string>
-    <string name="ms_update_available">MonestSU-美化版 %1$s متاح</string>
+    <string name="ms_update_available">MonetSU-美化版 %1$s متاح</string>
     <string name="ms_update_download">تنزيل APK</string>
-    <string name="ms_update_apk_pending">صدر MonestSU-美化版 %1$s، لكن ملف APK غير متاح للتنزيل على هذه القناة بعد.</string>
+    <string name="ms_update_apk_pending">صدر MonetSU-美化版 %1$s، لكن ملف APK غير متاح للتنزيل على هذه القناة بعد.</string>
     <string name="ms_update_open">فتح الإصدار</string>
     <string name="ms_update_latest">لديك أحدث إصدار متاح.</string>
     <string name="ms_update_error">تعذّر التحقق من التحديثات. حاول لاحقًا.</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ms_about">About MonestSU-美化版</string>
+    <string name="ms_about">About MonetSU-美化版</string>
     <string name="ms_about_details">Start via wireless debugging, ADB, or Root. Grant access only to apps you trust.</string>
     <string name="ms_allow_always">Always allow</string>
     <string name="ms_allow_details">This app can use %1$s privileges to run commands, read data, and change system settings. Allow access only if you trust it.</string>
@@ -35,14 +35,15 @@
     <string name="ms_developer_hint">Manage wireless and USB debugging</string>
     <string name="ms_developer_options">Developer options</string>
     <string name="ms_discovery_failed">Could not find wireless debugging.</string>
-    <string name="ms_download_super">Download Super Monet on Gitee</string>
+    <string name="ms_download_kesu">Download Kesu</string>
+    <string name="ms_kesu_download_prompt">Kesu is not installed. Open your browser to download it from Gitee?</string>
+    <string name="ms_kesu_browser">Open browser</string>
     <string name="ms_enable_developer">Enable developer options in system settings first.</string>
     <string name="ms_export_done">Both files were exported.</string>
     <string name="ms_export_exists">Files with the same names exist. Choose an empty folder.</string>
     <string name="ms_export_failed">Export failed. Check the destination folder.</string>
     <string name="ms_export_files">Export files</string>
     <string name="ms_follow_system">Follow system</string>
-    <string name="ms_gitee_releases">Gitee releases</string>
     <string name="ms_github">GitHub repository</string>
     <string name="ms_hide_details">Hide details</string>
     <string name="ms_home">Home</string>
@@ -55,7 +56,7 @@
     <string name="ms_notification_hint">Enter the system pairing code in the MonetSU notification.</string>
     <string name="ms_notification_settings">Open notification settings</string>
     <string name="ms_open_developer">Open developer options</string>
-    <string name="ms_open_super">Open Super Monet</string>
+    <string name="ms_open_kesu">Open Kesu</string>
     <string name="ms_pair">Pair</string>
     <string name="ms_pair_failed_hint">Open a new pairing code in wireless debugging and try again.</string>
     <string name="ms_pair_now">Pair now</string>
@@ -94,8 +95,8 @@
     <string name="ms_stop_hint">Apps will lose access until the service starts again. Their permissions will be kept.</string>
     <string name="ms_stop_service">Stop service</string>
     <string name="ms_stopped">Service stopped</string>
-    <string name="ms_super_open_failed">Could not open Super Monet.</string>
-    <string name="ms_super_tools">Super Tools</string>
+    <string name="ms_kesu_open_failed">Could not open Kesu.</string>
+    <string name="ms_kesu" translatable="false">Kesu</string>
     <string name="ms_terminal">Terminal tools</string>
     <string name="ms_terminal_step_export">Export rish and rish_monetsu.dex to an empty folder.</string>
     <string name="ms_terminal_step_package">Open rish in a text editor and replace PKG with the terminal app package, such as com.termux.</string>
@@ -199,9 +200,9 @@
     <string name="ms_update_auto">Check automatically</string>
     <string name="ms_update_checking">Checking…</string>
     <string name="ms_update_check">Check for updates</string>
-    <string name="ms_update_available">MonestSU-美化版 %1$s is available</string>
+    <string name="ms_update_available">MonetSU-美化版 %1$s is available</string>
     <string name="ms_update_download">Download APK</string>
-    <string name="ms_update_apk_pending">MonestSU-美化版 %1$s is published. Its APK is still unavailable on this channel.</string>
+    <string name="ms_update_apk_pending">MonetSU-美化版 %1$s is published. Its APK is still unavailable on this channel.</string>
     <string name="ms_update_open">Open release</string>
     <string name="ms_update_latest">You have the latest available version.</string>
     <string name="ms_update_error">Could not check for updates. Try again later.</string>

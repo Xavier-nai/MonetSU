@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ms_about">MonestSU-美化版 hakkında</string>
+    <string name="ms_about">MonetSU-美化版 hakkında</string>
     <string name="ms_about_details">Kablosuz hata ayıklama, ADB veya Root ile başlatın. Yalnızca güvendiğiniz uygulamalara izin verin.</string>
     <string name="ms_allow_always">Her zaman izin ver</string>
     <string name="ms_allow_details">Bu uygulama %1$s yetkisiyle komut çalıştırabilir, veri okuyabilir ve sistem ayarlarını değiştirebilir. Yalnızca güveniyorsanız izin verin.</string>
@@ -35,14 +35,15 @@
     <string name="ms_developer_hint">Kablosuz ve USB hata ayıklamayı yönet</string>
     <string name="ms_developer_options">Geliştirici seçenekleri</string>
     <string name="ms_discovery_failed">Kablosuz hata ayıklama bulunamadı.</string>
-    <string name="ms_download_super">Super Monet’i Gitee’den indir</string>
+    <string name="ms_download_kesu">Kesu’yu indir</string>
+    <string name="ms_kesu_download_prompt">Kesu yüklü değil. Gitee’den indirmek için tarayıcı açılsın mı?</string>
+    <string name="ms_kesu_browser">Tarayıcıyı aç</string>
     <string name="ms_enable_developer">Önce sistem ayarlarından geliştirici seçeneklerini etkinleştirin.</string>
     <string name="ms_export_done">İki dosya da dışa aktarıldı.</string>
     <string name="ms_export_exists">Aynı adlı dosyalar var. Boş bir klasör seçin.</string>
     <string name="ms_export_failed">Dışa aktarma başarısız. Hedef klasörü kontrol edin.</string>
     <string name="ms_export_files">Dosyaları dışa aktar</string>
     <string name="ms_follow_system">Sistemi izle</string>
-    <string name="ms_gitee_releases">Gitee sürümleri</string>
     <string name="ms_github">GitHub deposu</string>
     <string name="ms_hide_details">Ayrıntıları gizle</string>
     <string name="ms_home">Ana sayfa</string>
@@ -55,7 +56,7 @@
     <string name="ms_notification_hint">Sistemin eşleme kodunu MonetSU bildirimine girin.</string>
     <string name="ms_notification_settings">Bildirim ayarlarını aç</string>
     <string name="ms_open_developer">Geliştirici seçeneklerini aç</string>
-    <string name="ms_open_super">Super Monet’i aç</string>
+    <string name="ms_open_kesu">Kesu’yu aç</string>
     <string name="ms_pair">Eşle</string>
     <string name="ms_pair_failed_hint">Kablosuz hata ayıklamada yeni bir eşleme kodu açıp tekrar deneyin.</string>
     <string name="ms_pair_now">Şimdi eşle</string>
@@ -94,8 +95,7 @@
     <string name="ms_stop_hint">Hizmet tekrar başlatılana kadar uygulamalar erişemez. İzinleri saklanır.</string>
     <string name="ms_stop_service">Hizmeti durdur</string>
     <string name="ms_stopped">Hizmet çalışmıyor</string>
-    <string name="ms_super_open_failed">Super Monet açılamadı.</string>
-    <string name="ms_super_tools">Süper Araçlar</string>
+    <string name="ms_kesu_open_failed">Kesu açılamadı.</string>
     <string name="ms_terminal">Terminal araçları</string>
     <string name="ms_terminal_step_export">rish ve rish_monetsu.dex dosyalarını boş bir klasöre aktarın.</string>
     <string name="ms_terminal_step_package">rish dosyasını metin düzenleyicide açıp PKG yerine terminal uygulamasının paketini yazın (ör. com.termux).</string>
@@ -199,9 +199,9 @@
     <string name="ms_update_auto">Otomatik denetle</string>
     <string name="ms_update_checking">Denetleniyor…</string>
     <string name="ms_update_check">Güncellemeleri denetle</string>
-    <string name="ms_update_available">MonestSU-美化版 %1$s kullanıma hazır</string>
+    <string name="ms_update_available">MonetSU-美化版 %1$s kullanıma hazır</string>
     <string name="ms_update_download">APK indir</string>
-    <string name="ms_update_apk_pending">MonestSU-美化版 %1$s yayımlandı. APK bu kanalda henüz indirilemiyor.</string>
+    <string name="ms_update_apk_pending">MonetSU-美化版 %1$s yayımlandı. APK bu kanalda henüz indirilemiyor.</string>
     <string name="ms_update_open">Sürümü aç</string>
     <string name="ms_update_latest">Kullanılabilir en yeni sürüm yüklü.</string>
     <string name="ms_update_error">Güncellemeler denetlenemedi. Daha sonra tekrar deneyin.</string>

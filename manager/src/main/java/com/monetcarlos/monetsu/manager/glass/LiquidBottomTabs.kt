@@ -60,7 +60,7 @@ internal fun LiquidBottomTabs(
     onTabSelected: (index: Int) -> Unit,
     tabsCount: Int,
     modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.(index: Int, tint: Color) -> Unit
+    content: @Composable ColumnScope.(index: Int, tint: Color, inLens: Boolean) -> Unit
 ) {
     val light = !isSystemInDarkTheme()
     val ink = if (light) Color(0xFF17171A) else Color(0xFFF5F5F5)
@@ -217,7 +217,7 @@ internal fun LiquidBottomTabs(
                     repeat(tabsCount) { index ->
                         LiquidBottomTab(index, geometry, { lift }, selectedContent,
                             isSelected = index == selectedTabIndex, onClick = { select(index) }
-                        ) { content(index, tint) }
+                        ) { content(index, tint, selectedContent) }
                     }
                 }
             }

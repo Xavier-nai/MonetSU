@@ -1,5 +1,6 @@
 package com.monetcarlos.monetsu.manager
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -202,10 +203,13 @@ internal fun GlassCloseButton(close: () -> Unit) {
     LiquidToggle(checked = value, enabled = true, onCheckedChange = change, label = title)
 }
 
-internal enum class DockTab(val page: Int, val label: Int, @param:androidx.annotation.DrawableRes val icon: Int) {
-    HOME(0, R.string.ms_home, R.drawable.ks_dock_ic_home),
-    TOOLS(3, R.string.ms_dock_tools, R.drawable.ks_dock_ks_grid),
-    SETTINGS(2, R.string.ms_settings, R.drawable.ks_dock_ic_about),
+internal enum class DockTab(
+    val page: Int, val label: Int,
+    @param:DrawableRes val icon: Int, @param:DrawableRes val filledIcon: Int,
+) {
+    HOME(0, R.string.ms_home, R.drawable.ic_tab_home, R.drawable.ic_tab_home_filled),
+    TOOLS(3, R.string.ms_dock_tools, R.drawable.ic_tab_tools, R.drawable.ic_tab_tools_filled),
+    SETTINGS(2, R.string.ms_settings, R.drawable.ic_tab_settings, R.drawable.ic_tab_settings_filled),
 }
 
 @Composable internal fun Dock(tab: Int, tabs: List<DockTab>, choose: (Int) -> Unit) {
@@ -215,10 +219,11 @@ internal enum class DockTab(val page: Int, val label: Int, @param:androidx.annot
             selectedTabIndex = tabs.indexOfFirst { it.page == tab }.coerceAtLeast(0),
             onTabSelected = { index -> tabs[index].page.takeIf { it != tab }?.let(choose) },
             tabsCount = tabs.size,
-        ) { index, tint ->
+        ) { index, tint, inLens ->
             val item = tabs[index]
             Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
-                Image(painterResource(item.icon), null, Modifier.size(26.dp), colorFilter = ColorFilter.tint(tint))
+                val icon = if (inLens) item.filledIcon else item.icon
+                Image(painterResource(icon), null, Modifier.size(26.dp), colorFilter = ColorFilter.tint(tint))
             }
             BasicText(stringResource(item.label), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = TextStyle(color = tint, fontSize = 10.sp, lineHeight = 12.sp,

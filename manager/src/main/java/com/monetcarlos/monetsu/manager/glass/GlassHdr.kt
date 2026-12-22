@@ -74,7 +74,7 @@ class GlassHdr(private val activity: Activity) {
 
     fun applyPreferences() {
         val preferences = MonetSUSettings.getPreferences()
-        val glassEnabled = preferences.getBoolean(MonetSUSettings.GLASS_HDR_HIGHLIGHTS, true)
+        val glassEnabled = preferences.getBoolean(MonetSUSettings.GLASS_HDR_HIGHLIGHTS, false)
         darkMode.value = (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
         val optionsEnabled = !darkMode.value &&

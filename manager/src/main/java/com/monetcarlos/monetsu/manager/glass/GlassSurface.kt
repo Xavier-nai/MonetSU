@@ -15,6 +15,9 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.LayerOutsets
@@ -57,11 +60,15 @@ internal class GlassEffects(density: Density) : Density by density {
         }
     }
 
-    fun configure(layer: GraphicsLayerScope, block: GlassEffects.() -> Unit) {
-        size = layer.size
+    fun prepare(bounds: Size, block: GlassEffects.() -> Unit) {
+        size = bounds
         padding = 0f
         renderEffect = null
         if (size.isSpecified && !size.isEmpty()) block()
+    }
+
+    fun configure(layer: GraphicsLayerScope, block: GlassEffects.() -> Unit) {
+        prepare(layer.size, block)
         // Android shaders use pixel coordinates relative to the expanded buffer.
         layer.outsets = if (padding > 0f) LayerOutsets(padding.toDp()) else LayerOutsets.Zero
         layer.backdropRenderEffect = renderEffect?.asComposeRenderEffect()
@@ -95,6 +102,7 @@ internal fun Modifier.glassSurface(
     shadow: Shadow? = null,
     inside: Shadow? = null,
     transform: (GraphicsLayerScope.() -> Unit)? = null,
+    solidBackdrop: Color = Color.Unspecified,
     onDrawSurface: (DrawScope.() -> Unit)? = null
 ): Modifier {
     val density = LocalDensity.current
@@ -105,7 +113,18 @@ internal fun Modifier.glassSurface(
     result = result.graphicsLayer {
         this.shape = shape
         clip = true
-        if (effects != null) filters.configure(this, effects)
+        if (effects != null && !solidBackdrop.isSpecified) filters.configure(this, effects)
+    }
+    if (effects != null && solidBackdrop.isSpecified) {
+        // A uniform card has no moving detail to sample. Filter its own pixels
+        // in isolation so unrelated window redraws cannot darken the button.
+        result = result.drawWithCache {
+            val layer = obtainGraphicsLayer()
+            filters.prepare(size, effects)
+            layer.renderEffect = filters.renderEffect?.asComposeRenderEffect()
+            layer.record { drawRect(solidBackdrop) }
+            onDrawBehind { drawLayer(layer) }
+        }
     }
     if (onDrawSurface != null) result = result.drawBehind(onDrawSurface)
     if (inside != null) result = result.innerShadow(shape, inside)

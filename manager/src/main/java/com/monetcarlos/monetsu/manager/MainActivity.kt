@@ -593,7 +593,7 @@ class MainActivity : LocalizedActivity() {
             if (activeService == null) {
                 Block {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        WirelessStartup(serviceRunning = false)
+                        WirelessStartup(serviceRunning = false, cardColor = paper())
                     }
                 }
             } else {
@@ -750,12 +750,12 @@ class MainActivity : LocalizedActivity() {
     }
 
     @Composable
-    private fun WirelessStartup(serviceRunning: Boolean) {
+    private fun WirelessStartup(serviceRunning: Boolean, cardColor: Color = Color.Unspecified) {
         val offline by OfflineAccess.connection.collectAsState()
         Label(stringResource(R.string.ms_wireless_debugging), 19, weight = FontWeight.SemiBold)
         if (!serviceRunning) Label(stringResource(R.string.ms_wireless_hint), 15, muted())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Action(stringResource(R.string.ms_pair), Modifier.weight(1f)) {
+            Action(stringResource(R.string.ms_pair), Modifier.weight(1f), solidBackdrop = cardColor) {
                 afterSheetClosed {
                     startActivity(Intent(this@MainActivity, AdbPairingTutorialActivity::class.java))
                 }
@@ -1267,7 +1267,7 @@ class MainActivity : LocalizedActivity() {
                 }
             }
             Block {
-                PreferenceFlag(MonetSUSettings.GLASS_HDR_HIGHLIGHTS, true, R.string.ms_hdr_glass, R.string.ms_hdr_glass_hint, hdr::applyPreferences)
+                PreferenceFlag(MonetSUSettings.GLASS_HDR_HIGHLIGHTS, false, R.string.ms_hdr_glass, R.string.ms_hdr_glass_hint, hdr::applyPreferences)
                 Rule()
                 PreferenceFlag(MonetSUSettings.HDR_OPTION_BACKGROUNDS, false, R.string.ms_hdr_options, R.string.ms_hdr_options_hint, hdr::applyPreferences)
                 if (!hdr.supported()) {

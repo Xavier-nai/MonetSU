@@ -38,6 +38,7 @@ internal fun LiquidButton(
     role: Role = Role.Button,
     surfaceColor: Color = Color.Unspecified,
     prominent: Boolean = false,
+    solidBackdrop: Color = Color.Unspecified,
     content: @Composable RowScope.() -> Unit
 ) {
     val animationScope = rememberCoroutineScope()
@@ -55,6 +56,7 @@ internal fun LiquidButton(
         modifier
             .glassSurface(
                 shape = GlassCapsule,
+                solidBackdrop = solidBackdrop,
                 effects = {
                     vibrancy()
                     blur(2.dp.toPx())
@@ -87,7 +89,6 @@ internal fun LiquidButton(
                 }
             )
             .glassEdge(lightGlass, if (prominent) GlassFinish.Prominent else GlassFinish.Regular)
-            .hdrGlassHighlight(LocalGlassHdr.current)
             .clickable(
                 enabled = enabled,
                 interactionSource = null,

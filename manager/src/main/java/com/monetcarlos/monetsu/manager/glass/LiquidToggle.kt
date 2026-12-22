@@ -111,6 +111,7 @@ internal fun LiquidToggle(
                     onDragStopped = {
                         dragging = false
                         val selected = fraction >= .5f
+                        animation.animateToValue(if (selected) 1f else 0f)
                         onCheckedChange(selected)
                     },
                 )

@@ -92,7 +92,7 @@ internal fun Modifier.controlLens(
         )
     },
     reflection = { motion.pressProgress }
-).hdrGlassHighlight(LocalGlassHdr.current) { motion.pressProgress }.then(
+).then(
     // Android 12 and 12L cannot run AGSL. Keep Kesu's existing pressed edge.
     if (Build.VERSION.SDK_INT < 33) {
         Modifier.glassEdge(!isSystemInDarkTheme(), GlassFinish.Pressed) { motion.pressProgress }

@@ -132,16 +132,14 @@ internal class DockContentWarp(private val geometry: DockGeometry, private val d
         setFloatUniform("edge", DockWarp.Artwork.heightDp * density)
     }
     private val artwork = lensShader(CONTENT_WARP)
-    private val spectrum = lensShader(DOCK_SPECTRUM)
 
     fun effect(
-        position: Float, lift: Float, width: Float, height: Float, composite: Boolean
+        position: Float, lift: Float, width: Float, height: Float
     ): androidx.compose.ui.graphics.RenderEffect? {
         if (lift <= 0f) return null
-        val shader = if (composite) spectrum else artwork
-        // Pixel measurements below come from the 3x phone capture.
+        val shader = artwork
         shader.setFloatUniform("pixel", density * lift / 3f)
-        if (!composite) shader.setFloatUniform("shift", DockWarp.Artwork.shiftPx(density, lift))
+        shader.setFloatUniform("shift", DockWarp.Artwork.shiftPx(density, lift))
         with(geometry) {
             shader.setFloatUniform("centre", width * .5f + offset(position, lift), height * .5f)
             shader.setFloatUniform("stretch", lensScaleX(lift), lensScaleY(lift))
@@ -190,42 +188,6 @@ half4 main(float2 coord) {
     float2 stepY = float2(-spread, spread);
     return (content.eval(uv + stepX) + content.eval(uv - stepX) +
             content.eval(uv + stepY) + content.eval(uv - stepY)) * 0.25;
-}
-"""
-
-// Measure colour separation on the finished pixels. An uncovered, dark
-// glyph just outside the aperture can contribute to the blue channel inside.
-private const val DOCK_SPECTRUM = LENS_IN_ROW + """
-
-half3 sampleAt(float2 uv, half3 base) {
-    half4 c = content.eval(uv);
-    return c.rgb + base * (1.0 - c.a);
-}
-
-half4 main(float2 coord) {
-    half4 base = content.eval(coord);
-    float3 lens = surface((coord - centre) / stretch, straight, radius);
-    if (lens.z <= 0.0 || lens.z >= edge) return base;
-    // The blue falloff reaches about 4 px at the side and 9 px on the
-    // upper right arc at 3x. Mirror the direction on the opposite arc.
-    float side = lens.x * lens.x;
-    float angle = -2.0 * lens.x * lens.y;
-    float t = lens.z / edge;
-    float2 ray = pixel * lens.xy * (1.0 - t * t);
-    float2 offset = ray * (4.0 * side + 7.0 * angle);
-    half3 outward = (sampleAt(coord + offset * 0.5, base.rgb)
-                   + sampleAt(coord + offset, base.rgb)
-                   + sampleAt(coord + offset * 1.5, base.rgb)) / 3.0;
-    // Registration of the moving strokes against the centred icon gives
-    // about 4 px of tangential red/green separation at the side. Its
-    // direction reverses beyond the shoulder. cos(3a) keeps the arc smooth.
-    float2 tangent = float2(-lens.y, lens.x);
-    float arc = lens.x * (1.0 - 4.0 * lens.y * lens.y);
-    float2 spread = tangent * pixel * (1.0 - t);
-    float2 redUV = coord + spread * (4.0 * arc);
-    half red = 0.5 * (sampleAt(redUV - spread * 2.0, base.rgb).r + sampleAt(redUV + spread * 2.0, base.rgb).r);
-    half3 colour = half3(red, base.g, outward.b);
-    return half4(mix(base.rgb, min(colour, half3(base.a)), smoothstep(0.0, 0.10, t)), base.a);
 }
 """
 

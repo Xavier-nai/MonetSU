@@ -103,15 +103,10 @@ internal fun LiquidBottomTabs(
             .height(56.dp)
             .graphicsLayer { translationX = geometry.offset(position, lift) }
 
-        // Keep all nested backdrop nodes in the Compose draw pass. Outsets give
-        // the raised lens and its shadow room without changing gesture bounds.
+        // Refract the backdrop and glyphs separately. Splitting the final RGB
+        // channels turned neutral edges pink when the lens first lifted.
         val composite = Modifier.matchParentSize().graphicsLayer {
-            if (Build.VERSION.SDK_INT >= 33 && warp != null && lift > 0f) {
-                val margin = 36.dp
-                outsets = LayerOutsets(margin)
-                val extra = 2f * margin.roundToPx()
-                renderEffect = warp.effect(position, lift, size.width + extra, size.height + extra, composite = true)
-            }
+            outsets = LayerOutsets(36.dp)
         }
         Box(composite, contentAlignment = Alignment.Center) {
             Box(Modifier.matchParentSize()
@@ -205,7 +200,7 @@ internal fun LiquidBottomTabs(
                 val tint = if (selectedContent) accent else ink
                 val projection = if (selectedContent && Build.VERSION.SDK_INT >= 33) {
                     Modifier.graphicsLayer {
-                        renderEffect = warp?.effect(position, lift, size.width, size.height, composite = false)
+                        renderEffect = warp?.effect(position, lift, size.width, size.height)
                     }
                 } else Modifier
                 Row(Modifier.matchParentSize()
@@ -226,6 +221,6 @@ internal fun LiquidBottomTabs(
         Box(lens.graphicsLayer {
             scaleX = geometry.lensScaleX(lift)
             scaleY = geometry.lensScaleY(lift)
-        }.glassEdge(light) { lift })
+        }.glassEdge(light) { lift }.hdrGlassHighlight(LocalGlassHdr.current) { lift })
     }
 }

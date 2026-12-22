@@ -162,7 +162,7 @@ internal fun Line(
 }
 
 @Composable internal fun Action(text:String, modifier: Modifier=Modifier, primary:Boolean=false, danger:Boolean=false,
-    click:()->Unit) {
+    solidBackdrop: Color = Color.Unspecified, click:()->Unit) {
     val preferred = primary && !danger
     val color = when {
         danger -> if (isSystemInDarkTheme()) Color(0xFFFF453A) else Color(0xFFFF3B30)
@@ -173,6 +173,7 @@ internal fun Line(
         onClick = click,
         modifier = modifier,
         prominent = preferred,
+        solidBackdrop = solidBackdrop,
         surfaceColor = if (preferred) colorResource(R.color.primary_button) else ink().copy(.07f),
     ) {
         BasicText(text, Modifier.padding(vertical = 8.dp), style = TextStyle(

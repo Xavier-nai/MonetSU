@@ -37,13 +37,13 @@ internal class DockGeometry(
 ) {
     private val direction = if (rtl) -1f else 1f
     private val middle = (count - 1) / 2f
-    private val pitch = ((width - 18f * density) / count).coerceAtLeast(1f)
+    private val pitch = (width - 18f * density) / count
     val lensWidth = (pitch + 10f * density).roundToInt()
     val lensHeight = (56f * density).roundToInt()
     val barHeight = (64f * density).roundToInt()
 
     // The bar spreads slightly while the lens rises past its top and bottom.
-    fun barScaleX(lift: Float) = 1f + 16f * density * lift / width.coerceAtLeast(1)
+    fun barScaleX(lift: Float) = 1f + 16f * density * lift / width
     fun barScaleY(lift: Float) = 1f + 2f * density * lift / barHeight
     fun lensScaleX(lift: Float) = 1f + 21f * density * lift / lensWidth
     fun lensScaleY(lift: Float) = 1f + 19f * density * lift / lensHeight
@@ -127,7 +127,7 @@ internal const val ArtworkCurve = 1.38f
 @RequiresApi(33)
 internal class DockContentWarp(private val geometry: DockGeometry, private val density: Float) {
     private fun lensShader(source: String) = RuntimeShader(source).apply {
-        setFloatUniform("radius", minOf(geometry.lensWidth, geometry.lensHeight) * .5f)
+        setFloatUniform("radius", geometry.lensHeight * .5f)
         setFloatUniform("straight", (geometry.lensWidth - geometry.lensHeight).coerceAtLeast(0) * .5f)
         setFloatUniform("edge", DockWarp.Artwork.heightDp * density)
     }

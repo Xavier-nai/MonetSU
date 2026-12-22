@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
@@ -19,7 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
-import com.kyant.backdrop.Backdrop
 import com.kyant.shapes.RoundedRectangle
 import com.monetcarlos.monetsu.manager.glass.*
 
@@ -195,27 +195,25 @@ internal fun Line(
     LiquidToggle(checked = value, enabled = true, onCheckedChange = change, label = title)
 }
 
-internal enum class DockTab(val page: Int, val label: Int, val icon: String) {
-    HOME(0, R.string.ms_home, "home"),
-    APPS(1, R.string.ms_apps, "app_grid"),
-    PLUGINS(3, R.string.ms_tools_addons_tab, "plug"),
-    TERMINAL(4, R.string.ms_tools_terminal, "code"),
-    SETTINGS(2, R.string.ms_settings, "gear"),
+internal enum class DockTab(val page: Int, val label: Int, @param:androidx.annotation.DrawableRes val icon: Int) {
+    HOME(0, R.string.ms_home, R.drawable.ks_dock_ic_home),
+    APPS(1, R.string.ms_apps, R.drawable.ks_dock_tool_app),
+    TOOLS(3, R.string.ms_dock_tools, R.drawable.ks_dock_ks_grid),
+    SETTINGS(2, R.string.ms_settings, R.drawable.ks_dock_ic_about),
 }
 
-@Composable internal fun Dock(tab: Int, tabs: List<DockTab>, choose: (Int) -> Unit, back: Backdrop, modifier: Modifier) {
+@Composable internal fun Dock(tab: Int, tabs: List<DockTab>, choose: (Int) -> Unit, modifier: Modifier) {
     if (tabs.isEmpty()) return
     key(tabs) {
         LiquidBottomTabs(
-            selectedTabIndex = tabs.indexOfFirst { it.page == tab },
+            selectedTabIndex = tabs.indexOfFirst { it.page == tab }.coerceAtLeast(0),
             onTabSelected = { index -> tabs[index].page.takeIf { it != tab }?.let(choose) },
             tabsCount = tabs.size,
-            backdrop = back,
             modifier = modifier
         ) { index, tint ->
             val item = tabs[index]
             Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
-                Glyph(item.icon, tint, 26)
+                Image(painterResource(item.icon), null, Modifier.size(26.dp), colorFilter = ColorFilter.tint(tint))
             }
             BasicText(stringResource(item.label), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = TextStyle(color = tint, fontSize = 10.sp, lineHeight = 12.sp,

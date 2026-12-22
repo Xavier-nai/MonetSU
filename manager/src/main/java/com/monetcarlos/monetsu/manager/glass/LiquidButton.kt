@@ -28,8 +28,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import com.kyant.backdrop.Backdrop
-import com.monetcarlos.monetsu.manager.canvasColor
 import kotlin.math.tanh
 
 @Composable
@@ -37,7 +35,6 @@ internal fun LiquidButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    backdrop: Backdrop = currentGlassBackground(),
     role: Role = Role.Button,
     surfaceColor: Color = Color.Unspecified,
     prominent: Boolean = false,
@@ -58,7 +55,6 @@ internal fun LiquidButton(
         modifier
             .glassSurface(
                 shape = GlassCapsule,
-                backdrop = backdrop,
                 effects = {
                     vibrancy()
                     blur(2.dp.toPx())
@@ -124,6 +120,5 @@ internal fun LiquidIconButton(label: String, onClick: () -> Unit, icon: @Composa
     LiquidButton(
         onClick = onClick,
         modifier = Modifier.size(48.dp).padding(2.dp).semantics { contentDescription = label },
-        backdrop = solidGlassBackground(canvasColor())
     ) { icon() }
 }

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.LayerOutsets
+import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -45,10 +46,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.kyant.backdrop.Backdrop
-import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.shapes.Capsule
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -62,18 +59,15 @@ internal fun LiquidBottomTabs(
     selectedTabIndex: Int,
     onTabSelected: (index: Int) -> Unit,
     tabsCount: Int,
-    backdrop: Backdrop,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.(index: Int, tint: Color) -> Unit
 ) {
-    val bar = rememberLayerBackdrop()
-    val glassAndPage = rememberCombinedBackdrop(backdrop, bar)
     val light = !isSystemInDarkTheme()
     val ink = if (light) Color(0xFF17171A) else Color(0xFFF5F5F5)
     val accent = if (light) Color(0xFF0B82F6) else Color(0xFF1396FC)
     val fallback = if (Build.VERSION.SDK_INT < 33) glassFallback(light) else Color.Transparent
     val restingEffect = remember(light) {
-        RenderEffect.createColorFilterEffect(ColorMatrixColorFilter(dockSelectionMatrix(light)))
+        RenderEffect.createColorFilterEffect(ColorMatrixColorFilter(dockSelectionMatrix(light))).asComposeRenderEffect()
     }
     val dockShadow = remember(light) {
         Shadow(radius = 14.dp, offset = DpOffset(0.dp, 4.dp),
@@ -102,28 +96,27 @@ internal fun LiquidBottomTabs(
         val lift by animateFloatAsState(
             if (tracking != null || holdUntil > 0L) 1f else 0f, LensSpring, label = "Dock lift"
         )
-        val visible = selectedTabIndex >= 0 || tracking != null
-        val targetPosition = tracking ?: selectedTabIndex.coerceAtLeast(0).toFloat()
+        val targetPosition = tracking ?: selectedTabIndex.toFloat()
         val position by animateFloatAsState(targetPosition, LensSpring, label = "Dock position")
         val lens = Modifier
             .width(with(density) { geometry.lensWidth.toDp() })
             .height(56.dp)
             .graphicsLayer { translationX = geometry.offset(position, lift) }
 
-        // Reserve real pixels for the lifted rim and shadow outside the 64 dp hit area.
-        val margin = 36.dp
-        val composite = Modifier.requiredSize(maxWidth + margin * 2, 64.dp + margin * 2)
-            .graphicsLayer {
-                renderEffect = if (Build.VERSION.SDK_INT >= 33 && lift > 0f)
-                    warp?.effect(position, lift, size.width, size.height, composite = true) else null
+        // Keep all nested backdrop nodes in the Compose draw pass. Outsets give
+        // the raised lens and its shadow room without changing gesture bounds.
+        val composite = Modifier.matchParentSize().graphicsLayer {
+            if (Build.VERSION.SDK_INT >= 33 && warp != null && lift > 0f) {
+                val margin = 36.dp
+                outsets = LayerOutsets(margin)
+                val extra = 2f * margin.roundToPx()
+                renderEffect = warp.effect(position, lift, size.width + extra, size.height + extra, composite = true)
             }
-            .padding(margin)
+        }
         Box(composite, contentAlignment = Alignment.Center) {
             Box(Modifier.matchParentSize()
-                .layerBackdrop(bar)
                 .glassSurface(
                     shape = DockShape,
-                    backdrop = backdrop,
                     effects = {
                         vibrancy()
                         blur(DockBlurRadius.toPx())
@@ -143,35 +136,33 @@ internal fun LiquidBottomTabs(
                     }
                 )
                 .glassEdge(light)
-                .hdrGlassHighlight(LocalGlassHdr.current)
             )
 
             // The two lenses sample the bar below them, before either row of symbols.
             // Skip the resting capture entirely once the moving lens is up.
-            if (visible && lift < 1f) {
-                Box(lens.graphicsLayer { alpha = 1f - lift }
-                    .glassSurface(DockShape, bar, effects = { renderEffect = restingEffect }))
-            }
-            if (visible && lift > 0f) {
-                Box(lens
-                    .glassSurface(
-                        shape = DockShape,
-                        backdrop = glassAndPage,
-                        effects = { refractDockEdge(geometry, lift) },
-                        reflection = { lift * (if (light) .25f else .75f) },
-                        shadow = Shadow(radius = (4f + 4f * lift).dp, offset = DpOffset(0.dp, (1f + 3f * lift).dp),
-                            color = Color.Black.copy(alpha = if (light) .075f else .25f),
-                            alpha = lift),
-                        // Keep the vertical offset fixed while the lens grows.
-                        inside = Shadow(radius = 3.dp, offset = DpOffset(0.dp, (7f / geometry.lensScaleY(lift)).dp),
-                            color = Color.Black, alpha = .06f * lift),
-                        transform = {
-                            scaleX = geometry.lensScaleX(lift)
-                            scaleY = geometry.lensScaleY(lift)
-                        }
-                    )
+            Box(lens.graphicsLayer {
+                shape = DockShape
+                clip = true
+                alpha = 1f - lift
+                backdropRenderEffect = if (lift < 1f) restingEffect else null
+            })
+            Box(lens
+                .glassSurface(
+                    shape = DockShape,
+                    effects = { refractDockEdge(geometry, lift) },
+                    reflection = { lift * (if (light) .25f else .75f) },
+                    shadow = Shadow(radius = (4f + 4f * lift).dp, offset = DpOffset(0.dp, (1f + 3f * lift).dp),
+                        color = Color.Black.copy(alpha = if (light) .075f else .25f),
+                        alpha = lift),
+                    // Keep the vertical offset fixed while the lens grows.
+                    inside = Shadow(radius = 3.dp, offset = DpOffset(0.dp, (7f / geometry.lensScaleY(lift)).dp),
+                        color = Color.Black, alpha = .06f * lift),
+                    transform = {
+                        scaleX = geometry.lensScaleX(lift)
+                        scaleY = geometry.lensScaleY(lift)
+                    }
                 )
-            }
+            )
 
             // Pointer coordinates stay in the unscaled bar. Keyboard and accessibility
             // activation continue to use the individual tabs' click actions.
@@ -209,7 +200,7 @@ internal fun LiquidBottomTabs(
 
             // Two linked appearances, one layout and one set of accessible actions.
             // The visible boundary follows the animated lens even during a fast reversal.
-            repeat(if (visible) 2 else 1) { pass ->
+            repeat(2) { pass ->
                 val selectedContent = pass == 1
                 val tint = if (selectedContent) accent else ink
                 val projection = if (selectedContent && Build.VERSION.SDK_INT >= 33) {
@@ -219,7 +210,7 @@ internal fun LiquidBottomTabs(
                 } else Modifier
                 Row(Modifier.matchParentSize()
                     .then(if (selectedContent) Modifier.clearAndSetSemantics {} else gestures)
-                    .then(if (visible) Modifier.tabAperture(geometry, { position }, { lift }, selectedContent) else Modifier)
+                    .tabAperture(geometry, { position }, { lift }, selectedContent)
                     .then(projection)
                     .padding(horizontal = 9.dp)
                 ) {
@@ -232,9 +223,9 @@ internal fun LiquidBottomTabs(
             }
         }
         // The rim belongs to the glass surface and is not a source for dispersion.
-        if (visible) Box(lens.graphicsLayer {
+        Box(lens.graphicsLayer {
             scaleX = geometry.lensScaleX(lift)
             scaleY = geometry.lensScaleY(lift)
-        }.glassEdge(light) { lift }.hdrGlassHighlight(LocalGlassHdr.current) { lift })
+        }.glassEdge(light) { lift })
     }
 }

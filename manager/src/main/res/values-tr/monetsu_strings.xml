@@ -295,6 +295,7 @@
     <string name="ms_about_author_detail">Geliştiricinin Coolapk profilini ziyaret et</string>
     <string name="ms_about_github_detail">Kaynak kodunu, sürümleri ve sorun bildirimlerini görüntüle</string>
     <string name="ms_tools_addons">ADB modülleri</string>
+    <string name="ms_dock_tools">Araçlar</string>
     <string name="ms_tools_addons_tab">Modüller</string>
     <string name="ms_tools_terminal">Terminal</string>
     <string name="ms_tools_need_adb">Komutları çalıştırmak için MonetSU’yu ADB modunda başlatın</string>

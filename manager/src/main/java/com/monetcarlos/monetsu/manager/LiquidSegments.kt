@@ -25,8 +25,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.shapes.Capsule
 import com.monetcarlos.monetsu.manager.glass.ControlMaterial
 import com.monetcarlos.monetsu.manager.glass.DampedDragAnimation
@@ -45,7 +43,6 @@ internal fun segmentDestination(position: Float, velocity: Float, last: Int): In
 @Composable internal fun LiquidSegments(
     labels: List<String>, index: Int, onChange: (Int) -> Unit
 ) {
-    val track = rememberLayerBackdrop()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val count = labels.size
     if (count == 0) return
@@ -78,14 +75,14 @@ internal fun segmentDestination(position: Float, velocity: Float, last: Int): In
     Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectableGroup(), contentAlignment = Alignment.CenterStart) {
         val light = !isSystemInDarkTheme()
         val trackColor = Color(0xFF787880).copy(if (light) .12f else .30f)
-        Box(Modifier.matchParentSize().layerBackdrop(track).background(trackColor, Capsule()))
+        Box(Modifier.matchParentSize().background(trackColor, Capsule()))
         Box(Modifier.matchParentSize().padding(4.dp), contentAlignment = Alignment.CenterStart) {
             Box(Modifier.fillMaxHeight().fillMaxWidth(1f / count)
                 .graphicsLayer {
                     translationX = size.width * motion.value * if (rtl) -1f else 1f
                 }
                 .controlLens(motion, ControlMaterial.Segment,
-                    track = track, restingColor = if (light) Color.White else Color(0xFF525257)))
+                    restingColor = if (light) Color.White else Color(0xFF525257)))
         }
         // Separate stationary hit targets from the glass so the target never
         // moves out from under a finger, keyboard focus or TalkBack.

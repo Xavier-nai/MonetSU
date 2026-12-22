@@ -51,8 +51,6 @@ import androidx.compose.ui.unit.*
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.kyant.backdrop.Backdrop
-import com.kyant.backdrop.backdrops.*
 import com.monetcarlos.monetsu.MonetSU
 import com.monetcarlos.monetsu.MonetSUApiConstants
 import com.monetcarlos.monetsu.manager.adb.*
@@ -445,11 +443,11 @@ class MainActivity : LocalizedActivity() {
     @Composable private fun Screen() {
         val detail = detailPage
         val titles = listOf(R.string.app_name, R.string.ms_authorization, R.string.ms_settings,
-            R.string.ms_tools_addons, R.string.ms_tools_terminal)
+            R.string.ms_dock_tools, R.string.ms_dock_tools)
         val lists = titles.map { rememberLazyListState() }
         val shellAvailable = service?.uid == SHELL_UID
-        val dockTabs = remember(hiddenDockTabs) {
-            DockTab.entries.filter { it == DockTab.SETTINGS || it.name !in hiddenDockTabs }
+        val dockTabs = remember(hiddenDockTabs, tab) {
+            DockTab.entries.filter { it == DockTab.SETTINGS || it.page == tab || (it == DockTab.TOOLS && tab == 4) || it.name !in hiddenDockTabs }
         }
         LaunchedEffect(tab) {
             if (tab == DockTab.SETTINGS.page && !cacheClearing) {
@@ -478,17 +476,18 @@ class MainActivity : LocalizedActivity() {
                 }
             }
         }
-        val sceneBehindDialog = rememberLayerBackdrop()
         Box(Modifier.fillMaxSize()) {
             Box(if (detail == null) Modifier.fillMaxSize()
-                else Modifier.fillMaxSize().layerBackdrop(sceneBehindDialog).semantics { hideFromAccessibility() }) {
+                else Modifier.fillMaxSize().semantics { hideFromAccessibility() }) {
                 ScrollViewport(
-                    dock = { backdrop, bottom ->
-                        Dock(tab, dockTabs, { tab = it; if (it != 1) selection = null }, backdrop, Modifier.align(Alignment.BottomCenter)
-                            .padding(horizontal = 20.dp)
-                            .padding(bottom = maxOf(29.dp, bottom))
-                            .widthIn(max = (dockTabs.size * 88).coerceAtLeast(96).dp)
-                            .fillMaxWidth())
+                    dock = {
+                        Dock(if (tab == 4) DockTab.TOOLS.page else tab, dockTabs, {
+                            tab = it
+                            if (it != DockTab.APPS.page) selection = null
+                        },
+                            Modifier.align(Alignment.BottomCenter).centeredSafeSides()
+                                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets(bottom = 29.dp)))
+                                .padding(horizontal = 20.dp).widthIn(max = 352.dp).fillMaxWidth())
                     }
                 ) { top, bottom ->
                     Crossfade(tab, label = "tabs") { page ->
@@ -519,6 +518,16 @@ class MainActivity : LocalizedActivity() {
                                     }
                                 }
                             }
+                            if (page == 3 || page == 4) {
+                                item {
+                                    SegmentedOptions(
+                                        options = listOf(3, 4),
+                                        selection = page,
+                                        label = { stringResource(if (it == 3) R.string.ms_tools_addons_tab else R.string.ms_tools_terminal) },
+                                        onSelect = { tab = it }
+                                    )
+                                }
+                            }
                             when (page) {
                                 0 -> item { Home() }
                                 1 -> apps()
@@ -534,7 +543,7 @@ class MainActivity : LocalizedActivity() {
                     }
                 }
             }
-            if (detail != null) key(detail) { Detail(detail, sceneBehindDialog) }
+            if (detail != null) key(detail) { Detail(detail) }
             if (tab == 3 && detail == null) tools.ModuleDetails(shellAvailable)
         }
     }
@@ -1171,7 +1180,7 @@ class MainActivity : LocalizedActivity() {
     private fun applyRecentsPreference() {
         val exclude = MonetSUSettings.getPreferences().getBoolean(MonetSUSettings.HIDE_FROM_RECENTS, false)
         getSystemService(ActivityManager::class.java).appTasks.firstOrNull { task ->
-            runCatching { task.taskInfo.taskId == taskId }.getOrDefault(false)
+            runCatching { task.taskInfo?.taskId == taskId }.getOrDefault(false)
         }?.let { task -> runCatching { task.setExcludeFromRecents(exclude) } }
     }
 
@@ -1485,7 +1494,7 @@ class MainActivity : LocalizedActivity() {
         catch(e:ActivityNotFoundException) { toast(getString(R.string.ms_enable_developer)) }
     }
 
-    @Composable private fun Detail(page: DetailPage, scene: Backdrop) {
+    @Composable private fun Detail(page: DetailPage) {
         val current = page.sheet
         val document = page.document
         val detailBack = page.back
@@ -1494,7 +1503,6 @@ class MainActivity : LocalizedActivity() {
         val close = { detailBack.close(if (rtl) -1f else 1f) }
         val surface = paper()
         val scroll = rememberScrollState()
-        val backdrop = rememberLayerBackdrop()
         Box(Modifier.fillMaxSize()) {
             Box(Modifier.matchParentSize()
                 .drawBehind {
@@ -1518,14 +1526,13 @@ class MainActivity : LocalizedActivity() {
                     .pointerInput(Unit) {
                         awaitPointerEventScope { while (true) awaitPointerEvent() }
                     },
-                backdrop = scene,
                 alert = when (current) {
                     Sheet.LICENSES, Sheet.ABOUT, Sheet.UPDATES, Sheet.AUTHORIZATION_DIAGNOSTICS -> false
                     else -> true
                 }
             ) {
                 Column(
-                    Modifier.fillMaxWidth().layerBackdrop(backdrop).verticalScroll(scroll).padding(20.dp),
+                    Modifier.fillMaxWidth().verticalScroll(scroll).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(15.dp)
                 ) {
                     Label(document ?: stringResource(current.title), 22, weight = FontWeight.Bold)
@@ -1802,11 +1809,11 @@ class MainActivity : LocalizedActivity() {
                 }
                 if (scroll.canScrollBackward) {
                     Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(18.dp)
-                        .progressiveEdgeBackdrop(backdrop, surface))
+                        .progressiveEdgeBackdrop(surface))
                 }
                 if (scroll.canScrollForward) {
                     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(18.dp)
-                        .progressiveEdgeBackdrop(backdrop, surface, bottom = true))
+                        .progressiveEdgeBackdrop(surface, bottom = true))
                 }
             }
         }

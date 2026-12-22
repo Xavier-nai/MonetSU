@@ -10,10 +10,15 @@ plugins {
     id('dev.rikka.tools.materialthemebuilder')
 }
 
+// Keep the preview certificate outside the checkout.
+def previewStore = providers.environmentVariable('MONETSU_PREVIEW_STORE').orNull
+def previewPassword = providers.environmentVariable('MONETSU_PREVIEW_PASSWORD').orNull
+
 android {
     namespace 'com.monetcarlos.monetsu.manager'
     defaultConfig {
         applicationId "com.monetcarlos.monetsu"
+        manifestPlaceholders.managerLabel = "@string/app_name"
         versionCode rootProject.ext.versionCode
         versionName rootProject.ext.versionName
         externalNativeBuild {
@@ -28,7 +33,22 @@ android {
         compose true
         prefab true
     }
+    signingConfigs {
+        if (previewStore && previewPassword) {
+            preview {
+                storeFile file(previewStore)
+                storePassword previewPassword
+                keyAlias 'monetsu-preview'
+                keyPassword previewPassword
+            }
+        }
+    }
     buildTypes {
+        debug {
+            applicationIdSuffix '.kesupreview'
+            manifestPlaceholders.managerLabel = 'MonetSU 预览'
+            if (previewStore && previewPassword) signingConfig signingConfigs.preview
+        }
         release {
             minifyEnabled true
             shrinkResources true
@@ -75,11 +95,6 @@ materialThemeBuilder {
     generateTextColors = true
 }
 
-afterEvaluate {
-    tasks.getByName('preReleaseBuild').dependsOn(':shell:assembleRelease')
-    tasks.getByName('preDebugBuild').dependsOn(':shell:assembleDebug')
-}
-
 ['debug', 'release'].each { buildType ->
     def nameSuffix = buildType.capitalize()
     def generatedAssets = layout.buildDirectory.dir("generated/compatibilityAssets/${buildType}")
@@ -91,9 +106,9 @@ afterEvaluate {
         rename { 'monetsu-shizuku-compat.apk' }
         into(generatedAssets)
     }
-    android.sourceSets.named(buildType) { assets.srcDir(generatedAssets) }
+    android.sourceSets.named(buildType) { assets.srcDir(generatedAssets.get().asFile) }
     tasks.configureEach {
-        if (name == "pre${nameSuffix}Build") dependsOn(bundleCompat)
+        if (name == "pre${nameSuffix}Build") dependsOn(bundleCompat, ":shell:assemble${nameSuffix}")
     }
 }
 
@@ -132,10 +147,9 @@ configurations.configureEach {
 dependencies {
     testImplementation 'junit:junit:4.13.2'
     implementation 'androidx.activity:activity:1.12.4'
-    implementation 'androidx.compose.animation:animation:1.10.3'
-    implementation 'androidx.compose.foundation:foundation:1.10.3'
-    implementation 'androidx.compose.ui:ui:1.10.3'
-    implementation 'io.github.kyant0:backdrop:1.0.6'
+    implementation 'androidx.compose.animation:animation:1.14.0-alpha03'
+    implementation 'androidx.compose.foundation:foundation:1.14.0-alpha03'
+    implementation 'androidx.compose.ui:ui:1.14.0-alpha03'
     implementation 'io.github.kyant0:shapes:1.2.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'

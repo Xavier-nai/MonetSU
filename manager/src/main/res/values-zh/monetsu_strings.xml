@@ -295,6 +295,7 @@
     <string name="ms_about_author_detail">访问开发者的酷安主页</string>
     <string name="ms_about_github_detail">查看源代码、发行版本和问题反馈</string>
     <string name="ms_tools_addons">ADB 插件</string>
+    <string name="ms_dock_tools">工具</string>
     <string name="ms_tools_addons_tab">插件</string>
     <string name="ms_tools_terminal">终端</string>
     <string name="ms_tools_need_adb">请先以 ADB 模式启动 MonetSU，再执行命令</string>

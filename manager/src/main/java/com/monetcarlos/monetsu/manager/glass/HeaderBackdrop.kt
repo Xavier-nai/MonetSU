@@ -14,14 +14,10 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import com.kyant.backdrop.Backdrop
-import com.kyant.backdrop.BackdropEffectScope
-import com.kyant.backdrop.drawPlainBackdrop
-import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.effect
 import kotlin.math.ceil
 
-internal fun Modifier.progressiveEdgeBackdrop(backdrop: Backdrop, color: Color, bottom: Boolean = false): Modifier {
+@androidx.compose.runtime.Composable
+internal fun Modifier.progressiveEdgeBackdrop(color: Color, bottom: Boolean = false): Modifier {
     val tinted = drawWithCache {
         val edge = arrayOf(
             0f to color, .26f to color, .43f to color.copy(alpha = .9f * color.alpha),
@@ -36,7 +32,7 @@ internal fun Modifier.progressiveEdgeBackdrop(backdrop: Backdrop, color: Color, 
         }
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        return tinted.drawPlainBackdrop(backdrop, { RectangleShape }, effects = { progressiveBlur(bottom) })
+        return tinted.glassSurface(RectangleShape, effects = { progressiveBlur(bottom) })
     }
     val mask = if (bottom) Brush.verticalGradient(0f to Color.Transparent, .70f to Color.Black)
         else Brush.verticalGradient(.30f to Color.Black, 1f to Color.Transparent)
@@ -46,11 +42,11 @@ internal fun Modifier.progressiveEdgeBackdrop(backdrop: Backdrop, color: Color, 
             drawContent()
             drawRect(mask, blendMode = BlendMode.DstIn)
         }
-        .drawPlainBackdrop(backdrop, { RectangleShape }, effects = { blur(14.dp.toPx()) })
+        .glassSurface(RectangleShape, effects = { blur(14.dp.toPx()) })
 }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private fun BackdropEffectScope.progressiveBlur(bottom: Boolean) {
+private fun GlassEffects.progressiveBlur(bottom: Boolean) {
     if (size == Size.Unspecified || size.isEmpty()) return
     val radius = 22.dp.toPx()
     padding = ceil(radius)
@@ -59,7 +55,7 @@ private fun BackdropEffectScope.progressiveBlur(bottom: Boolean) {
 }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private fun BackdropEffectScope.progressiveBlurPass(name: String, radius: Float, x: Float, y: Float, bottom: Boolean) {
+private fun GlassEffects.progressiveBlurPass(name: String, radius: Float, x: Float, y: Float, bottom: Boolean) {
     val shader = obtainRuntimeShader(name, ProgressiveBlur)
     shader.setFloatUniform("direction", x, y)
     shader.setFloatUniform("radius", radius)
@@ -73,7 +69,8 @@ private fun BackdropEffectScope.progressiveBlurPass(name: String, radius: Float,
     shader.setFloatUniform("leadingHeight", 1f)
     shader.setFloatUniform("leadingStrength", 0f)
     shader.setFloatUniform("leadingFade", 0f)
-    effect(RenderEffect.createRuntimeShaderEffect(shader, "source"))
+    val pass = RenderEffect.createRuntimeShaderEffect(shader, "source")
+    renderEffect = renderEffect?.let { RenderEffect.createChainEffect(pass, it) } ?: pass
 }
 
 internal const val ProgressiveBlur = """

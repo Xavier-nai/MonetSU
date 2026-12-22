@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import com.kyant.backdrop.Backdrop
 import com.kyant.shapes.Capsule
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -66,10 +65,8 @@ internal fun Modifier.controlLens(
     motion: DampedDragAnimation,
     material: ControlMaterial,
     restingColor: Color,
-    track: Backdrop,
 ): Modifier = this.glassSurface(
     shape = LensAppearance.shape,
-    backdrop = track,
     effects = {
         val lift = motion.pressProgress.coerceIn(0f, 1f)
         if (lift > 0f) {

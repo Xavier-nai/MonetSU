@@ -40,8 +40,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.shapes.Capsule
 
 @Composable
@@ -51,7 +49,6 @@ internal fun LiquidToggle(
     onCheckedChange: (Boolean) -> Unit,
     label: String,
 ) {
-    val track = rememberLayerBackdrop()
     val dark = isSystemInDarkTheme()
     val accentColor = if (dark) Color(0xFF30D158) else Color(0xFF34C759)
     val trackColor = if (dark) Color(0xFF787880).copy(alpha = .36f)
@@ -122,7 +119,6 @@ internal fun LiquidToggle(
         ) {
             Box(
                 Modifier
-                    .layerBackdrop(track)
                     .clip(Capsule())
                     .drawBehind { drawRect(lerp(trackColor, accentColor, animation.value)) }
                     .size(68.dp, 30.dp)
@@ -133,7 +129,7 @@ internal fun LiquidToggle(
                         val position = 2.dp.toPx() + dragWidth * (if (dragging) fraction else animation.value)
                         translationX = if (rtl) -position else position
                     }
-                    .controlLens(animation, ControlMaterial.Switch, Color.White, track)
+                    .controlLens(animation, ControlMaterial.Switch, Color.White)
                     .size(42.dp, 26.dp)
             )
         }

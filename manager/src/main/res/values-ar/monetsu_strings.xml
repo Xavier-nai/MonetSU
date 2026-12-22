@@ -295,6 +295,7 @@
     <string name="ms_about_author_detail">زيارة صفحة المطوّر على Coolapk</string>
     <string name="ms_about_github_detail">تصفح الشفرة المصدرية والإصدارات وبلاغات المشاكل</string>
     <string name="ms_tools_addons">وحدات ADB</string>
+    <string name="ms_dock_tools">الأدوات</string>
     <string name="ms_tools_addons_tab">الوحدات</string>
     <string name="ms_tools_terminal">الطرفية</string>
     <string name="ms_tools_need_adb">شغّل MonetSU في وضع ADB لتنفيذ الأوامر</string>

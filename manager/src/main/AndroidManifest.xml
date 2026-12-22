@@ -23,9 +23,9 @@
         android:required="false" />
 
     <permission
-        android:name="com.monetcarlos.monetsu.manager.permission.MANAGER"
+        android:name="${applicationId}.manager.permission.MANAGER"
         android:protectionLevel="signature" />
-    <uses-permission android:name="com.monetcarlos.monetsu.manager.permission.MANAGER" />
+    <uses-permission android:name="${applicationId}.manager.permission.MANAGER" />
 
     <permission
         android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
@@ -53,7 +53,7 @@
         android:directBootAware="true"
         android:enableOnBackInvokedCallback="true"
         android:icon="@drawable/ic_launcher"
-        android:label="@string/app_name"
+        android:label="${managerLabel}"
         android:localeConfig="@xml/monetsu_locales"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
@@ -153,7 +153,7 @@
             android:exported="true"
             android:theme="@style/GrantPermissions">
             <intent-filter>
-                <action android:name="com.monetcarlos.monetsu.intent.action.REQUEST_BINDER" />
+                <action android:name="${applicationId}.intent.action.REQUEST_BINDER" />
 
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -188,7 +188,7 @@
             android:exported="true"
             tools:ignore="ExportedReceiver">
             <intent-filter>
-                <action android:name="com.monetcarlos.monetsu.intent.action.REQUEST_BINDER" />
+                <action android:name="${applicationId}.intent.action.REQUEST_BINDER" />
             </intent-filter>
         </receiver>
 

@@ -1,6 +1,6 @@
 # MonetSU
 
-MonetSU 是 Android 12 及以上版本的独立授权管理器，包名为 `com.monetcarlos.monetsu`。界面复用超级莫奈的玻璃按钮、开关、底栏、配色和图标。服务可以通过电脑 ADB、无线调试或已有的 Root 环境启动。
+MonetSU 是 Android 12 及以上版本的独立授权管理器，包名为 `com.monetcarlos.monetsu`。此 fork 使用 KeSu 1.3.0 的液态玻璃底栏和控件。「工具」页可以切换插件和终端。服务可以通过电脑 ADB、无线调试或已有的 Root 环境启动。
 
 ## 使用说明
 
@@ -25,13 +25,17 @@ MonetSU 是 Android 12 及以上版本的独立授权管理器，包名为 `com.
 
 ## 构建
 
-使用 JDK 21、Android SDK 36、Build Tools 36.0.0、NDK 29.0.14206865 和 CMake 3.31.6。设置 ANDROID_HOME 或本地 sdk.dir 后在仓库根目录运行以下命令。
+使用 JDK 21、Android SDK 37.2、Build Tools 37.0.0、NDK 29.0.14206865 和 CMake 3.31.6。设置 ANDROID_HOME 或本地 sdk.dir 后在仓库根目录运行以下命令。
 
 ```sh
 ./gradlew :manager:assembleRelease
 ```
 
-未签名 APK 位于 `manager/build/outputs/apk/release/`。用 Android SDK 的 apksigner 在本地签名。调试可单独运行 `./gradlew :manager:assembleDebug`。两种构建共享 rish 的生成路径，请分别构建。
+未签名 APK 位于 `manager/build/outputs/apk/release/`。用 Android SDK 的 apksigner 在本地签名。两种构建共享 rish 的生成路径，请分别构建。
+
+运行 `./gradlew :manager:assembleDebug` 生成「MonetSU 预览」应用，包名为 `com.monetcarlos.monetsu.kesupreview`。预览包可与原版共存，用于检查界面和动画。后台服务和授权协议仍使用发行版标识，请勿用预览包启动服务。
+
+预览包默认使用本机调试签名。要使用专用签名，请设置环境变量 `MONETSU_PREVIEW_STORE` 和 `MONETSU_PREVIEW_PASSWORD`，提供密钥库文件路径和密码，密钥别名为 `monetsu-preview`。后续覆盖安装需要使用同一份签名。
 
 要在发行包内附带 Shizuku 兼容插件，构建前通过环境变量提供 `MONETSU_SIGNING_STORE`、`MONETSU_SIGNING_PASSWORD` 和 `MONETSU_SIGNING_ALIAS`（默认 `monetcarlos`）。主程序与插件必须使用同一张签名证书。
 

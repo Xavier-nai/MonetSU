@@ -295,6 +295,7 @@
     <string name="ms_about_author_detail">Kunjungi profil pengembang di Coolapk</string>
     <string name="ms_about_github_detail">Lihat kode sumber, rilis, dan laporan masalah</string>
     <string name="ms_tools_addons">Modul ADB</string>
+    <string name="ms_dock_tools">Alat</string>
     <string name="ms_tools_addons_tab">Modul</string>
     <string name="ms_tools_terminal">Terminal</string>
     <string name="ms_tools_need_adb">Jalankan MonetSU dalam mode ADB untuk menjalankan perintah</string>

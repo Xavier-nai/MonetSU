@@ -4,7 +4,7 @@
 
 <h1 align="center">MonetSU</h1>
 
-<p align="center">简体中文 | <a href="README.en.md">English</a></p>
+<p align="center">简体中文 | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.en.md">English</a> | <a href="README.ru.md">Русский</a></p>
 
 <p align="center">
   <strong>支持无线调试、电脑 ADB 和 Root 启动，提供应用授权、ADB 插件、应用冻结、超级外置工具、自动化接入和终端工具</strong>
@@ -30,7 +30,7 @@
 
 ## 项目简介
 
-本项目面向 **2027 年度** 进行开发与持续维护，首个正式发行版本 [MonetSU 27.0.0](https://github.com/monetcarlos2026/MonetSU/releases/tag/v27.0.0) 于 **2026 年 12 月 21 日** 发布
+本项目面向 **2027 年度** 进行开发与持续维护，首个正式发行版本 [MonetSU 27.0.0](https://github.com/monetcarlos2026/MonetSU/releases/tag/v27.0.0) 于 **2026 年 12 月 21 日** 发布，推荐使用 [最新版本](https://github.com/monetcarlos2026/MonetSU/releases/latest)
 
 MonetSU 是基于 [Shizuku](https://github.com/RikkaApps/Shizuku) 深度定制的 Android 授权管理器，以独立 GitHub 仓库维护完整源码。项目提供 MonetSU 授权接口、Shizuku API 13.6 兼容能力和面向开发者的特权 API。应用包名为 `com.monetcarlos.monetsu`。
 
@@ -98,6 +98,8 @@ MonetSU 是基于 [Shizuku](https://github.com/RikkaApps/Shizuku) 深度定制�
 ## 兼容性
 
 MonetSU 保留 Shizuku 客户端所需的 Binder 接口、序列化类型、参数键与客户端 Provider 约定，并在此基础上提供独立的授权记录与管理工具。客户端清单中的原有权限名称用于识别客户端，访问服务仍需在 MonetSU 中获得授权。
+
+自 **MonetSU 44.26.1224** 起新增 Dhizuku 兼容支持，可通过设置中的可选 Dhizuku 兼容插件适配部分依赖 Dhizuku 接口的客户端
 
 超级莫奈 2.2.23 起，配合 MonetSU 27.0.2 或更新版本可同时连接 MonetSU 和 Shizuku，并分别申请授权。只提供 Shizuku 接口的其他客户端建议只运行一个服务。客户端可以继续显示原有的服务名称。强制检查上游签名或系统运行时权限的客户端仍可能受限。
 

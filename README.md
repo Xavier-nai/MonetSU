@@ -30,6 +30,8 @@
 
 ## 项目简介
 
+本项目面向 **2027 年度** 进行开发与持续维护，首个正式发行版本 [MonetSU 27.0.0](https://github.com/monetcarlos2026/MonetSU/releases/tag/v27.0.0) 于 **2026 年 12 月 21 日** 发布
+
 MonetSU 是基于 [Shizuku](https://github.com/RikkaApps/Shizuku) 深度定制的 Android 授权管理器，以独立 GitHub 仓库维护完整源码。项目提供 MonetSU 授权接口、Shizuku API 13.6 兼容能力和面向开发者的特权 API。应用包名为 `com.monetcarlos.monetsu`。
 
 通过无线调试、电脑 ADB 或已有的 Root 环境启动 MonetSU 服务后，获得用户授权的第三方应用可以通过服务调用其运行身份允许的系统 API，无需应用本身取得 Root 权限。MonetSU 支持 Android 12（API 31）及以上版本，推荐在 Android 17 或更新版本上体验。

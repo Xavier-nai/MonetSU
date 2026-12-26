@@ -2,7 +2,7 @@ name: Update download badge
 
 on:
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '3-58/5 * * * *'
   workflow_dispatch:
   release:
     types: [published, deleted]

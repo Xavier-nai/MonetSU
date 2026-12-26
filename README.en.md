@@ -30,6 +30,8 @@
 
 ## Overview
 
+This project was developed for **2027**, with ongoing development and maintenance. The first official release, [MonetSU 27.0.0](https://github.com/monetcarlos2026/MonetSU/releases/tag/v27.0.0), was published on **December 21, 2026**.
+
 MonetSU is an extensively customized Android authorization manager based on [Shizuku](https://github.com/RikkaApps/Shizuku), with its full source code maintained in an independent GitHub repository. It provides its own authorization interfaces, Shizuku API 13.6 compatibility, and privileged APIs for developers. Its Android package name is `com.monetcarlos.monetsu`.
 
 Once the MonetSU service is started through wireless debugging, computer ADB, or an existing Root environment, authorized third-party apps can use system APIs available to the service's execution identity without obtaining Root themselves. MonetSU supports Android 12 (API 31) and later. Android 17 or later is recommended.

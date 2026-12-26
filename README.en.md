@@ -79,6 +79,122 @@ Once the MonetSU service is started through wireless debugging, computer ADB, or
 - **Multilingual interface.** Supports 12 interface languages, with automatic system-language selection or manual switching, and right-to-left layouts for Arabic and Uyghur.
 - **Modular architecture.** The manager, server and client API are organized into separate modules. The project is primarily written in Kotlin and Java, with C++, C, AIDL, CMake and Shell components. Startup includes connection retries, recovery strategies, and diagnostic records.
 
+## Developer Guide: MonetSU Authorization
+
+If you are developing an ADB utility, app manager, or other Android app, you can integrate MonetSU's independent authorization API. **The user first starts the ADB or Root service in MonetSU, then explicitly approves your app's authorization request.** Your app may then use the appropriate APIs within the service's permitted privileges, without launching a separate ADB service.
+
+### 1. Import the API source modules
+
+The client API is in [api/](api) and requires four Android Library modules: `aidl`, `shared`, `api`, and `provider`. This repository does not currently provide verified public Maven dependency coordinates. We recommend pinning a release tag of the source modules for reproducible builds and retaining the [API license](api/LICENSE) and [NOTICE](NOTICE) attribution.
+
+For example, run this from the root of your own Android project to use version 46.26.1227:
+
+```sh
+git clone --depth 1 --branch v46.26.1227 https://github.com/monetcarlos2026/MonetSU.git vendor/MonetSU
+```
+
+Add the following to your project's Groovy `settings.gradle`, preserving its existing configuration:
+
+```groovy
+def monetApi = file('vendor/MonetSU/api')
+['aidl', 'shared', 'api', 'provider'].each { name ->
+    include(":$name")
+    project(":$name").projectDir = new File(monetApi, name)
+}
+```
+
+In the root `build.gradle`, make sure the Android Library plugin is registered and configure the SDK for these source modules. This example uses MonetSU's AGP 8.11.1, JDK 21, and Android SDK 36:
+
+```groovy
+plugins {
+    id 'com.android.library' version '8.11.1' apply false
+}
+
+subprojects {
+    plugins.withId('com.android.library') {
+        if (project.name in ['aidl', 'shared', 'api', 'provider']) {
+            android {
+                compileSdk 36
+                defaultConfig { minSdk 31 }
+            }
+        }
+    }
+}
+```
+
+If your project already declares the Android Library plugin, use the AGP version consistent with your app module rather than declaring it twice. Make sure the dependency repositories include `google()` and `mavenCentral()` and that your app module supports Android 12 (API 31) or later. The four module names must match the upstream source dependencies such as `project(':api')`; consistently adjust references if your project already has modules with those names.
+
+In your app module's `build.gradle`, add:
+
+```groovy
+dependencies {
+    implementation project(':api')
+    implementation project(':provider')
+}
+```
+
+### 2. Declare the permission and dedicated Provider
+
+Merge the following into your app's `AndroidManifest.xml`. This uses MonetSU's dedicated `.monetsu` Provider authority for a single-process client. Do not copy another app's package name or remove Provider access protection.
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+
+    <queries>
+        <package android:name="com.monetcarlos.monetsu" />
+    </queries>
+
+    <application>
+        <provider
+            android:name="com.monetcarlos.monetsu.MonetSUProvider"
+            android:authorities="${applicationId}.monetsu"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <activity
+            android:name=".MonetSUAuthorizationActivity"
+            android:exported="false" />
+    </application>
+</manifest>
+```
+
+- `moe.shizuku.manager.permission.API_V23` is a client identification marker for the current compatible protocol. Declaring it does not grant ADB or Root privileges; the user still authorizes your app in MonetSU.
+- `android.permission.INTERACT_ACROSS_USERS_FULL` protects the Provider. Do not remove it or replace it with a permission available to ordinary apps. Keep `exported="true"` and `multiprocess="false"` so the authorized service can deliver its Binder.
+- The `queries` entry is only for detecting whether MonetSU is installed on Android 11 or later. Broad package visibility is unnecessary.
+- If you want MonetSU only, without automatic Sui initialization, call `MonetSUProvider.disableAutomaticSuiInitialization()` in the static initialization of your existing `Application` class, before the Provider is created.
+- The current built-in cross-process Binder-request helper still uses the `.shizuku` authority, so this native integration example is single-process. Existing Shizuku API clients may keep their protected `.shizuku` Provider for compatibility; do not assume authorization is shared between the two managers.
+
+### 3. Request authorization and handle the result (Java)
+
+Import `com.monetcarlos.monetsu.MonetSU` and register `addBinderReceivedListenerSticky`, `addBinderDeadListener`, and `addRequestPermissionResultListener` for the screen's lifecycle. Wait for the Binder-received callback before enabling the user's Request authorization button. The core logic for a button press is:
+
+```java
+// Only on a user-initiated action, after the Binder-received callback.
+if (MonetSU.pingBinder()) {
+    if (MonetSU.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
+        // Authorized: you may use the appropriate API within its permissions.
+    } else if (!MonetSU.shouldShowRequestPermissionRationale()) {
+        MonetSU.requestPermission(1001);
+    }
+}
+```
+
+The registered `OnRequestPermissionResultListener` receives the result. Match the same `requestCode` and continue authorized functionality only when the result is `PackageManager.PERMISSION_GRANTED`. Handle denial, one-time authorization expiring, and Binder disconnects without automatically repeating requests.
+
+The complete [MonetSUAuthorizationActivity.java](docs/developer/MonetSUAuthorizationActivity.java) example includes a request button, Binder listeners, an authorization callback, status display, exception handling, and listener removal during lifecycle cleanup. Copy the example into your own app source, update its Java package and the Activity name in the manifest to match your project, and open that Activity from your app's UI. For debugging, the example reads the service UID only after authorization; it does not execute Shell commands.
+
+### 4. Verify your integration
+
+1. On Android 12 (API 31) or later, install the latest MonetSU and start its service using user-authorized ADB or Root.
+2. Install and open your integrated app, wait for the Binder connection, and tap Request authorization. Verify the app name and package in MonetSU's authorization dialog.
+3. After granting authorization, the example displays the service UID: typically 2000 for ADB/Shell and 0 for Root. Root startup with privilege reduction may also run as Shell.
+4. Test denial, service shutdown, revocation, and service restart. Stop related operations as soon as authorization is unavailable, and do not treat merely receiving a Binder as authorization.
+5. When using an authorized API, evaluate availability based on the service identity, system permissions, device policy, and API version. Do not bypass MonetSU's authorization flow or expose high-privilege operations through unprotected public interfaces.
+
+Existing Shizuku clients may use MonetSU's compatibility support. Some clients that depend on Shizuku's original package name may also need the optional Shizuku compatibility plugin. For a new native MonetSU client, use the independent API integration above.
+
 ## Usage
 
 1. Install and open MonetSU, then choose a startup method. For computer startup, copy the current device's command from the computer startup screen, enable USB debugging, and run the command on an authorized computer. The installation path may change after an update, so copy the command again after upgrading.

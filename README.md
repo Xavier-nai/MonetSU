@@ -79,6 +79,122 @@ MonetSU 是基于 [Shizuku](https://github.com/RikkaApps/Shizuku) 深度定制�
 - **多语言适配**。提供 12 种界面语言，支持跟随系统或手动切换，适配阿拉伯语、维吾尔语等从右向左的界面布局
 - **分模块维护**。管理端、服务端和客户端 API 分模块组织。项目以 Kotlin 和 Java 为主，另包含 C++、C、AIDL、CMake 和 Shell。启动流程包含连接重试、恢复策略和可查看的诊断记录。
 
+## 开发者接入 MonetSU 授权
+
+如果你正在开发 ADB 工具、应用管理器等 Android 应用，可以通过 MonetSU 的独立 API 接入授权。**用户先在 MonetSU 中启动 ADB 或 Root 服务，再主动允许你的应用授权请求**，应用即可在服务允许的权限范围内使用相应 API，无需自行启动另一个 ADB 服务
+
+### 1. 导入 API 源码
+
+MonetSU 客户端 API 源码位于 [api/](api)，包含 `aidl`、`shared`、`api` 和 `provider` 四个所需 Android Library 模块。目前本仓库未提供经验证的公开 Maven 依赖坐标，建议使用指定发行标签的源码作为依赖，方便复现构建并保留 [API 许可](api/LICENSE) 和 [NOTICE](NOTICE) 的署名信息
+
+以下以 46.26.1227 为例，在你自己的 Android 项目根目录中执行：
+
+```sh
+git clone --depth 1 --branch v46.26.1227 https://github.com/monetcarlos2026/MonetSU.git vendor/MonetSU
+```
+
+在项目的 Groovy `settings.gradle` 中加入以下内容（保留现有设置）：
+
+```groovy
+def monetApi = file('vendor/MonetSU/api')
+['aidl', 'shared', 'api', 'provider'].each { name ->
+    include(":$name")
+    project(":$name").projectDir = new File(monetApi, name)
+}
+```
+
+在根目录 `build.gradle` 中确保已注册 Android Library 插件，并为这些独立源码模块设置 SDK。示例以 MonetSU 使用的 AGP 8.11.1、JDK 21 和 Android SDK 36 为准：
+
+```groovy
+plugins {
+    id 'com.android.library' version '8.11.1' apply false
+}
+
+subprojects {
+    plugins.withId('com.android.library') {
+        if (project.name in ['aidl', 'shared', 'api', 'provider']) {
+            android {
+                compileSdk 36
+                defaultConfig { minSdk 31 }
+            }
+        }
+    }
+}
+```
+
+若项目已声明 Android Library 插件版本，应沿用与应用模块一致的 AGP 版本，而不是重复声明。确保依赖仓库包含 `google()` 和 `mavenCentral()`，应用模块也采用支持 Android 12（API 31）或更高版本的配置。四个模块名需与上游源码中的 `project(':api')` 等依赖保持一致；若现有项目有同名模块，须统一调整引用
+
+在应用模块的 `build.gradle` 中添加：
+
+```groovy
+dependencies {
+    implementation project(':api')
+    implementation project(':provider')
+}
+```
+
+### 2. 声明权限与独立 Provider
+
+在你的应用 `AndroidManifest.xml` 中合并以下内容。这里使用 MonetSU 的独立 `.monetsu` Provider authority，适合单进程客户端；请不要复制其他应用的包名或移除 Provider 的访问保护
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+
+    <queries>
+        <package android:name="com.monetcarlos.monetsu" />
+    </queries>
+
+    <application>
+        <provider
+            android:name="com.monetcarlos.monetsu.MonetSUProvider"
+            android:authorities="${applicationId}.monetsu"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <activity
+            android:name=".MonetSUAuthorizationActivity"
+            android:exported="false" />
+    </application>
+</manifest>
+```
+
+- `moe.shizuku.manager.permission.API_V23` 是当前兼容协议的客户端识别标记，声明本身不会授予 ADB 或 Root 权限；授权仍由 MonetSU 在用户确认后处理
+- `android.permission.INTERACT_ACROSS_USERS_FULL` 用于保护 Provider，不应改成普通应用可获得的权限或删除；务必保留 `exported="true"` 与 `multiprocess="false"`，由已授权启动的服务传递 Binder
+- `queries` 只用于在 Android 11 及以上版本检测 MonetSU 是否安装，不需要声明所有应用的查询权限
+- 如需只接入 MonetSU 而不自动连接 Sui，可在现有 `Application` 类的静态初始化阶段、Provider 创建前调用 `MonetSUProvider.disableAutomaticSuiInitialization()`
+- 当前上游 Provider 的内建跨进程 Binder 请求辅助方法仍使用 `.shizuku` authority，因此本原生接入示例限定单进程；已有 Shizuku API 客户端可保留其受保护的 `.shizuku` Provider，按兼容方式适配，不能认为两个管理器的授权互通
+
+### 3. 请求授权并处理结果（Java）
+
+导入 `com.monetcarlos.monetsu.MonetSU`，在界面生命周期内注册 `addBinderReceivedListenerSticky`、`addBinderDeadListener` 及 `addRequestPermissionResultListener`。等待 Binder 收到回调后，才允许用户点击“申请授权”。下面是点击按钮时的核心逻辑：
+
+```java
+// Only on a user-initiated action, after the Binder-received callback.
+if (MonetSU.pingBinder()) {
+    if (MonetSU.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
+        // Authorized: you may use the appropriate API within its permissions.
+    } else if (!MonetSU.shouldShowRequestPermissionRationale()) {
+        MonetSU.requestPermission(1001);
+    }
+}
+```
+
+申请结果通过注册的 `OnRequestPermissionResultListener` 返回，使用相同的 `requestCode` 匹配请求，只有结果为 `PackageManager.PERMISSION_GRANTED` 才能继续授权后的功能；处理拒绝、一次性授权失效或 Binder 断开，不应自动重复申请
+
+完整的 [MonetSUAuthorizationActivity.java](docs/developer/MonetSUAuthorizationActivity.java) 示例包含一个申请授权按钮、Binder 监听、授权回调、状态显示、异常处理以及生命周期内移除监听器。请将示例放入你自己的应用源码并按项目修改 Java 包名、Manifest 中的 Activity 名称，再从你的应用界面打开该 Activity。示例仅在用户已授权时读取服务 UID 供调试，不执行 Shell 命令
+
+### 4. 接入验证与注意事项
+
+1. 在 Android 12（API 31）或更新版本安装最新 MonetSU，并通过用户授权的 ADB 或 Root 启动服务
+2. 安装并打开接入后的应用，等待 Binder 连接，再点选申请授权；确认 MonetSU 弹出的应用名称和包名是否正确
+3. 允许授权后示例显示服务 UID，通常 ADB/Shell 模式为 2000，Root 模式为 0；Root 降权启动后也可能以 Shell 身份运行
+4. 分别验证用户拒绝、服务停止、用户撤销授权和重启服务后的行为；在授权失效时立即停止相关操作，且不要把接收到 Binder 当作已经授权
+5. 使用经过授权的具体 API 时，仍须根据服务运行身份、系统权限、设备策略和 API 版本判断功能是否可用。不要让第三方应用绕过 MonetSU 的授权流程，也不要将高权限操作暴露为未经保护的对外接口
+
+现有 Shizuku 客户端可使用 MonetSU 的兼容支持，依赖 Shizuku 原包名的部分客户端还可能需要安装可选 Shizuku 兼容插件。新开发的 MonetSU 原生客户端建议使用上述独立 API 接入方式
+
 ## 使用说明
 
 1. 安装后打开 MonetSU，选择一种启动方式。使用电脑时，在「电脑启动」里复制当前设备的命令，开启 USB 调试并在授权电脑上执行。安装路径可能随升级变化，每次升级后应重新复制。

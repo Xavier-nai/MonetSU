@@ -4,10 +4,13 @@
 
 <h1 align="center">MonetSU</h1>
 
-<p align="center"><a href="README.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.en.md">English</a> | Русский</p>
+<p align="center">
+  <a href="README.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.en.md">English</a> | <a href="README.tr.md">Türkçe</a> | <a href="README.ar.md">العربية</a><br>
+  <a href="README.id.md">Bahasa Indonesia</a> | <strong>Русский</strong> | <a href="README.ja.md">日本語</a> | <a href="README.ko.md">한국어</a> | <a href="README.ug.md">ئۇيغۇرچە</a> | <a href="README.hi.md">हिन्दी</a>
+</p>
 
 <p align="center">
-  <strong>Менеджер авторизации ADB / Root для Android с запуском через беспроводную отладку, ADB на компьютере и Root, авторизацией приложений, модулями ADB, заморозкой приложений, дополнительными инструментами, автоматизацией и терминалом</strong>
+  <strong>Менеджер авторизации ADB / Root для Android с запуском через беспроводную отладку, ADB на компьютере и Root, авторизацией приложений, модулями ADB, заморозкой приложений, дополнительными инструментами, автоматизацией и терминалом, с UX-дизайном Liquid Glass в реальном времени в стиле iOS</strong>
 </p>
 
 <p align="center">

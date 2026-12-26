@@ -4,10 +4,13 @@
 
 <h1 align="center">MonetSU</h1>
 
-<p align="center"><a href="README.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | English | <a href="README.ru.md">Русский</a></p>
+<p align="center">
+  <a href="README.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | <strong>English</strong> | <a href="README.tr.md">Türkçe</a> | <a href="README.ar.md">العربية</a><br>
+  <a href="README.id.md">Bahasa Indonesia</a> | <a href="README.ru.md">Русский</a> | <a href="README.ja.md">日本語</a> | <a href="README.ko.md">한국어</a> | <a href="README.ug.md">ئۇيغۇرچە</a> | <a href="README.hi.md">हिन्दी</a>
+</p>
 
 <p align="center">
-  <strong>Android ADB / Root authorization manager with wireless debugging, computer ADB and Root startup, app authorization, ADB plugins, app freezing, companion tools, automation and terminal utilities</strong>
+  <strong>Android ADB / Root authorization manager with wireless debugging, computer ADB and Root startup, app authorization, ADB plugins, app freezing, companion tools, automation and terminal utilities, featuring an iOS-inspired real-time Liquid Glass UX design</strong>
 </p>
 
 <p align="center">

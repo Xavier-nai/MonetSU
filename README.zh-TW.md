@@ -4,10 +4,13 @@
 
 <h1 align="center">MonetSU</h1>
 
-<p align="center"><a href="README.md">简体中文</a> | 繁體中文 | <a href="README.en.md">English</a> | <a href="README.ru.md">Русский</a></p>
+<p align="center">
+  <a href="README.md">简体中文</a> | <strong>繁體中文</strong> | <a href="README.en.md">English</a> | <a href="README.tr.md">Türkçe</a> | <a href="README.ar.md">العربية</a><br>
+  <a href="README.id.md">Bahasa Indonesia</a> | <a href="README.ru.md">Русский</a> | <a href="README.ja.md">日本語</a> | <a href="README.ko.md">한국어</a> | <a href="README.ug.md">ئۇيغۇرچە</a> | <a href="README.hi.md">हिन्दी</a>
+</p>
 
 <p align="center">
-  <strong>支援無線偵錯、電腦 ADB 和 Root 啟動，提供應用程式授權、ADB 外掛、應用程式凍結、超級外部工具、自動化整合與終端機工具</strong>
+  <strong>支援無線偵錯、電腦 ADB 和 Root 啟動，提供應用程式授權、ADB 外掛、應用程式凍結、超級外部工具、自動化整合與終端機工具，採用 iOS 即時液態玻璃（Liquid Glass）UX 設計</strong>
 </p>
 
 <p align="center">

@@ -4,10 +4,13 @@
 
 <h1 align="center">MonetSU</h1>
 
-<p align="center">简体中文 | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.en.md">English</a> | <a href="README.ru.md">Русский</a></p>
+<p align="center">
+  <strong>简体中文</strong> | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.en.md">English</a> | <a href="README.tr.md">Türkçe</a> | <a href="README.ar.md">العربية</a><br>
+  <a href="README.id.md">Bahasa Indonesia</a> | <a href="README.ru.md">Русский</a> | <a href="README.ja.md">日本語</a> | <a href="README.ko.md">한국어</a> | <a href="README.ug.md">ئۇيغۇرچە</a> | <a href="README.hi.md">हिन्दी</a>
+</p>
 
 <p align="center">
-  <strong>支持无线调试、电脑 ADB 和 Root 启动，提供应用授权、ADB 插件、应用冻结、超级外置工具、自动化接入和终端工具</strong>
+  <strong>支持无线调试、电脑 ADB 和 Root 启动，提供应用授权、ADB 插件、应用冻结、超级外置工具、自动化接入和终端工具，采用 iOS 实时液态玻璃（Liquid Glass）UX 设计</strong>
 </p>
 
 <p align="center">

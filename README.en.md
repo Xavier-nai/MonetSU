@@ -4,7 +4,7 @@
 
 <h1 align="center">MonetSU</h1>
 
-<p align="center"><a href="README.md">简体中文</a> | English</p>
+<p align="center"><a href="README.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | English | <a href="README.ru.md">Русский</a></p>
 
 <p align="center">
   <strong>Android ADB / Root authorization manager with wireless debugging, computer ADB and Root startup, app authorization, ADB plugins, app freezing, companion tools, automation and terminal utilities</strong>
@@ -30,7 +30,7 @@
 
 ## Overview
 
-This project was developed for **2027**, with ongoing development and maintenance. The first official release, [MonetSU 27.0.0](https://github.com/monetcarlos2026/MonetSU/releases/tag/v27.0.0), was published on **December 21, 2026**.
+This project was developed for **2027**, with ongoing development and maintenance. The first official release, [MonetSU 27.0.0](https://github.com/monetcarlos2026/MonetSU/releases/tag/v27.0.0), was published on **December 21, 2026**. We recommend using the [latest release](https://github.com/monetcarlos2026/MonetSU/releases/latest).
 
 MonetSU is an extensively customized Android authorization manager based on [Shizuku](https://github.com/RikkaApps/Shizuku), with its full source code maintained in an independent GitHub repository. It provides its own authorization interfaces, Shizuku API 13.6 compatibility, and privileged APIs for developers. Its Android package name is `com.monetcarlos.monetsu`.
 
@@ -98,6 +98,8 @@ System Logs provides Live, Record, and Saved views. It displays only MonetSU app
 ## Compatibility
 
 MonetSU preserves the Binder interfaces, serialized types, parameter keys, and client provider conventions needed by Shizuku clients, while maintaining its own authorization records and management tools. Original permission names declared in client manifests are used to identify clients, but accessing the service still requires authorization in MonetSU.
+
+Dhizuku compatibility was added in **MonetSU 44.26.1224** and later versions. The optional Dhizuku compatibility plugin in Settings supports some clients that depend on Dhizuku interfaces.
 
 Super Monet 2.2.23 and later, together with MonetSU 27.0.2 or later, can connect to MonetSU and Shizuku simultaneously and request authorization from each separately. For other clients that only expose a Shizuku interface, running just one service is recommended. Clients may continue to display the original service name. Clients that enforce upstream signature checks or system runtime permissions may still be restricted.
 

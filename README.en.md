@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/monetcarlos2026/MonetSU"><img src="docs/badges/github.svg" alt="GitHub · monetcarlos2026/MonetSU"></a>
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="License · Apache-2.0"></a>
-  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="https://raw.githubusercontent.com/monetcarlos2026/MonetSU/badge-data/downloads.svg" alt="Total GitHub release asset downloads"></a>
+  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="https://img.shields.io/github/downloads/monetcarlos2026/MonetSU/total?color=1855a5&amp;label=GitHub%20Downloads&amp;labelColor=343e50&amp;style=flat" alt="Total GitHub release asset downloads"></a>
 </p>
 
 <p align="center">

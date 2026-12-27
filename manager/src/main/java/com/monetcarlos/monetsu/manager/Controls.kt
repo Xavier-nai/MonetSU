@@ -179,8 +179,8 @@ internal fun <T> SegmentedOptions(
     onSelect: (T) -> Unit,
 ) {
     if (options.isEmpty()) return
-    LiquidSegments(options.map { label(it) }, options.indexOf(selection).coerceAtLeast(0)) {
-        onSelect(options[it])
+    GlassSegments(options.map { label(it) }, options.indexOf(selection).coerceAtLeast(0)) {
+        if (options[it] != selection) onSelect(options[it])
     }
 }
 
@@ -291,7 +291,7 @@ internal fun GlassCloseButton(close: () -> Unit) {
             act.value(v)
         }
     } }
-    LiquidToggle(checked = value, enabled = true, onCheckedChange = change, label = title, optimistic = optimistic)
+    GlassSwitch(value, title, optimistic, change)
 }
 
 internal enum class DockTab(

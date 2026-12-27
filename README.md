@@ -8,7 +8,7 @@
 
 使用 JDK 21、Android SDK 37.2、Build Tools 37.0.0、NDK 29.0.14206865 和 CMake 3.31.6。设置 ANDROID_HOME 或在 local.properties 中配置 sdk.dir。
 
-如持有 LumaGlass UIKit 0.9.0 的 Maven 压缩包，请解压到仓库根目录的 `local-maven/`，使该目录下包含 `dev/lumaglass/glass/0.9.0/` 和 `dev/lumaglass/uikit/0.9.0/`。Gradle 会自动启用 LumaGlass 底栏。该库由本地提供，未收录在公开仓库中。Android 12 和未提供本地库的构建使用 KeSu 底栏。
+如持有 LumaGlass UIKit 0.9.0 的 Maven 压缩包，请解压到仓库根目录的 `local-maven/`，使该目录下包含 `dev/lumaglass/glass/0.9.0/` 和 `dev/lumaglass/uikit/0.9.0/`。Gradle 会自动启用 LumaGlass 底栏、开关和分段选择器。该库由本地提供，未收录在公开仓库中。Android 12 和未提供本地库的构建使用 KeSu 底栏、开关和分段选择器。
 
 运行 `./gradlew :manager:assembleDebug` 或 `./gradlew :manager:assembleRelease`。两种构建共用 rish 输出，请分别运行。APK 位于 `manager/build/outputs/apk/`。
 

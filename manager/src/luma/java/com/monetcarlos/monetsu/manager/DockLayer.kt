@@ -65,14 +65,26 @@ private fun rememberLumaDock(): DockLayer {
     }
 }
 
-// LumaGlass 0.9.0 uses the Clock material, which compresses bright backgrounds
-// and adds a gray floor to black. Correct only the dock, after both lens passes.
+// The reference iPhone tab bar uses Regular Small glass. LumaGlass 0.9.0
+// exposes only the composited Clock bar, so adapt its neutral tones here.
 @RequiresApi(33)
 @Composable
 private fun Modifier.dockGlassTone(dark: Boolean, selected: Color): Modifier {
-    val effect = remember(dark, selected) {
+    val page = canvasColor()
+    val effect = remember(dark, selected, page) {
+        // Regular Small, active and non-prominent. Work in 8-bit sRGB units.
+        val y = (page.red * .30f + page.green * .59f + page.blue * .11f) * 255f
+        val surface = if (dark) {
+            y * .83f + 153f * .17f
+        } else {
+            val fill = y * .75f * .75f + 255f * .25f + 68f * .60f
+            fill * .80f + 248f * .20f
+        }
         val shader = RuntimeShader(DockTone).apply {
-            setFloatUniform("dark", if (dark) 1f else 0f)
+            // Measured neutral platter and resting lens levels on the app's page colors.
+            // The reference selection uses Linear Burn (#ededed) or Linear Dodge (#121212).
+            if (dark) setFloatUniform("levels", 31f, 9f, surface, surface + 18f)
+            else setFloatUniform("levels", 182f, 154f, surface, surface - 18f)
             setFloatUniform("accent", selected.red, selected.green, selected.blue)
         }
         RenderEffect.createRuntimeShaderEffect(shader, "dock").asComposeRenderEffect()
@@ -86,7 +98,7 @@ private fun Modifier.dockGlassTone(dark: Boolean, selected: Color): Modifier {
 
 private const val DockTone = """
 uniform shader dock;
-uniform float dark;
+uniform float4 levels;
 uniform float3 accent;
 
 half4 main(float2 p) {
@@ -95,13 +107,20 @@ half4 main(float2 p) {
     float3 rgb = pixel.rgb / pixel.a;
     float y = dot(rgb, float3(0.2126, 0.7152, 0.0722));
     float chroma = max(rgb.r, max(rgb.g, rgb.b)) - min(rgb.r, min(rgb.g, rgb.b));
-    // Preserve colored icons and dispersion. Keep the resting selection distinct
-    // from the platter and roll off near white to retain the rim highlights.
-    float neutral = 1.0 - smoothstep(0.16, 0.60, chroma);
-    neutral *= smoothstep(0.01, 0.09, distance(rgb, accent));
-    float lift = min(y * (0.82 - 0.64 * y), (1.0 - y) * 0.88);
-    float shade = -0.43 * y * (1.0 - smoothstep(0.0, 0.45, y));
-    rgb += neutral * mix(lift, shade, dark);
+    // Estimate how much of the resting lens is present. A raised lens samples
+    // the platter again, so the selection tint follows the glass as it lifts.
+    float value = 255.0 * y;
+    // Scrolling a dark card under the dock raises the sampled lens by up to
+    // 12 levels. Keep that range on the selected side of the transition.
+    float lensMax = levels.y + (levels.w > levels.z ? 12.0 : 0.0);
+    float lens = 1.0 - smoothstep(lensMax, levels.x, value);
+    float correction = mix(levels.z - levels.x, levels.w - levels.y, lens);
+    // Keep neutral shadows, white highlights, colored refraction and the accent.
+    float coverage = smoothstep(0.0, levels.y, value) *
+                     (1.0 - smoothstep(levels.x, 255.0, value));
+    coverage *= 1.0 - smoothstep(0.16, 0.60, chroma);
+    coverage *= smoothstep(0.01, 0.09, distance(rgb, accent));
+    rgb += coverage * (correction / 255.0);
     return half4(clamp(rgb, 0.0, 1.0) * pixel.a, pixel.a);
 }
 """

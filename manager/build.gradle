@@ -17,8 +17,13 @@ def previewPassword = providers.environmentVariable('MONETSU_PREVIEW_PASSWORD').
 // The private Maven distribution is supplied locally for release builds.
 def lumaVersion = '0.9.0'
 def useLuma = rootProject.file("local-maven/dev/lumaglass/uikit/$lumaVersion/uikit-${lumaVersion}.aar").isFile()
+def kesuGlassVersion = "${lumaVersion}-kesu.2"
+def useKesuGlass = useLuma && rootProject.file(
+    "local-maven/dev/lumaglass/glass/$kesuGlassVersion/glass-${kesuGlassVersion}.aar"
+).isFile()
 android {
     sourceSets.main.java.srcDir(useLuma ? 'src/luma/java' : 'src/legacy/java')
+    if (useLuma) sourceSets.main.java.srcDir(useKesuGlass ? 'src/kesu/java' : 'src/standard/java')
     namespace 'com.monetcarlos.monetsu.manager'
     defaultConfig {
         applicationId "com.monetsu.bond.liquidglass"
@@ -152,7 +157,12 @@ configurations.configureEach {
 }
 
 dependencies {
-    if (useLuma) implementation "dev.lumaglass:uikit:$lumaVersion"
+    if (useLuma) {
+        implementation("dev.lumaglass:uikit:$lumaVersion") {
+            if (useKesuGlass) exclude group: 'dev.lumaglass', module: 'glass'
+        }
+        if (useKesuGlass) implementation "dev.lumaglass:glass:$kesuGlassVersion"
+    }
     testImplementation 'junit:junit:4.13.2'
     implementation 'androidx.activity:activity-compose:1.12.4'
     implementation 'androidx.compose.animation:animation:1.14.0-alpha03'

@@ -117,6 +117,7 @@ internal enum class GlassFinish { Regular, Prominent, Pressed }
 internal fun Modifier.glassEdge(
     light: Boolean,
     finish: GlassFinish = GlassFinish.Regular,
+    shape: Shape = GlassCapsule,
     opacity: () -> Float = { 1f }
 ) = drawWithCache {
     val rim = .5.dp.toPx()
@@ -130,7 +131,7 @@ internal fun Modifier.glassEdge(
         if (pressedLens) {
             return Path().apply { addRoundRect(RoundRect(bounds, CornerRadius(bounds.minDimension / 2f))) }
         }
-        val outline = GlassCapsule.createOutline(bounds.size, layoutDirection, this@drawWithCache)
+        val outline = shape.createOutline(bounds.size, layoutDirection, this@drawWithCache)
         return Path().apply {
             addOutline(outline)
             translate(bounds.topLeft)

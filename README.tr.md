@@ -28,8 +28,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="docs/badges/download-github.svg" alt="GitHub Sürümleri"></a>
-  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="docs/badges/download-gitee.svg" alt="Gitee Sürümleri"></a>
+  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="https://img.shields.io/github/v/release/monetcarlos2026/MonetSU?label=GitHub&amp;labelColor=343e50&amp;color=1855a5&amp;style=flat" height="26" alt="GitHub Sürümleri"></a>
+  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgitee.com%2Fapi%2Fv5%2Frepos%2Fmonetcarlos%2Fmonetsu%2Freleases%2Flatest&amp;query=%24.tag_name&amp;label=Gitee&amp;labelColor=343e50&amp;color=aa403d&amp;style=flat" height="26" alt="Gitee Sürümleri"></a>
 </p>
 
 ## Genel Bakış
@@ -82,6 +82,46 @@ MonetSU hizmeti kablosuz hata ayıklama, bilgisayar üzerinden ADB veya mevcut b
 - **Ayar araması ve tutarlı etkileşimler.** Ayarları adlarına veya açıklamalarına göre arayın. Arama alanları ve listelere basıldığındaki görsel geri bildirim tutarlı bir stille sunulur. İçerik bağımsız olarak kaydırılırken iletişim kutusu başlıkları ve alttaki işlem düğmeleri sabit kalır.
 - **Çok dilli arayüz.** Sistem dilini otomatik seçme veya elle dil değiştirme seçenekleriyle 12 arayüz dili desteklenir; Arapça ve Uygurca için sağdan sola düzenler kullanılır.
 - **Modüler mimari.** Yönetici, sunucu ve istemci API'si ayrı modüller hâlinde düzenlenmiştir. Proje ağırlıklı olarak Kotlin ve Java ile yazılmıştır; C++, C, AIDL, CMake ve Shell bileşenleri de bulunur. Başlatma süreci, bağlantıyı yeniden deneme, kurtarma stratejileri ve tanılama kayıtları içerir.
+
+## Çalışma prensibi ve sorun giderme
+
+### Root ile başlatma ve yetkileri azaltma
+
+- **Etkinleştirme:** Root erişimi olan bir cihazda Ayarlar'ı açın, “Root yetkilerini bırak” seçeneğini arayıp etkinleştirin (varsayılan olarak kapalıdır). Ardından hizmeti durdurup Root ile başlatmayı seçin. Root yöneticinizde isteği onaylayın
+- **Çalışma prensibi:** Root yetkisi verilmiş başlatıcı `libmonetsu.so` dosyasını çalıştırır. Sunucuyu başlatmadan önce UID ve GID değerlerini 2000'e (Shell) geçirir, ek grup üyeliklerini kaldırır, yetki yükseltmeyi engeller ve hiçbir Linux yeteneğinin (capability) kalmadığını denetler. Denetimler başarısız olursa sessizce Root olarak çalışmaya devam etmek yerine başlatma işlemi durdurulur
+- **Dikkat:** Normal Root modu UID 0 kullanır; ADB modu zaten UID 2000 kullanır. Yetkileri azaltma yalnızca Root ile başlatmayı etkiler, cihazınıza Root erişimi kazandırmaz ve Root'a özgü yetenekleri kaldırır. SELinux ve Android kısıtlamaları geçerliliğini korur. Root gerektiren bir işlem Shell modunda yapılamaz
+
+### Shizuku ve Dhizuku uyumluluğu
+
+- **Çalışma prensibi:** Hizmet başlatıldığında uyumlu istemcinin Provider'ına (`.monetsu` veya `.shizuku`) bir Android Binder iletir. Çağrıyı yapan uygulamanın kimliğini doğrular; ayrıcalıklı çağrıların kabul edilmesi için kullanıcı önce MonetSU'da istemciye yetki vermelidir. Bu yetkilendirme Shizuku'dan bağımsızdır
+- **Etkinleştirme ve kullanım:** Birçok Shizuku API istemcisi yerleşik protokol uyumluluğuyla çalışır. İstemci özgün paket adını denetliyorsa Ayarlar → Uyumluluk eklentileri bölümünden isteğe bağlı Shizuku uyumluluk eklentisini yükleyin. MonetSU'yu başlatıp yetki istemek için istemciyi yeniden açın. Eklenti yalnızca paketin tanınmasını sağlar; ikinci bir Shizuku sunucusu değildir. Özgün uygulama ile aynı paket adını kullanan eklentisi birlikte yüklenemez
+- **Dhizuku:** 44.26.1224 sürümünden itibaren kullanılabilir. İsteğe bağlı eklenti paketin tanınmasını sağlar ancak uyumluluk hizmetinin çalışabilmesi için MonetSU'nun önceden Android cihaz veya profil sahibi olarak yapılandırılmış, etkin yönetici olması ve uyumluluk hizmetinin etkinleştirilmesi gerekir. Yalnızca geçerli oturum için yetkilendirilmiş istemciler, uygun uygulamaları gizleyebilir, askıya alabilir veya geri yükleyebilir. Bu, Dhizuku API'sinin tamamını desteklemez; tek başına sahiplik kazandırmaz ve Root veya ADB'nin yerini tutmaz. Sahipliği yapılandırmadan önce cihaz sahibi yetkisini kaldırma yönergelerini okuyun; özgün Dhizuku ve eklentisi birlikte yüklenemez
+
+### Desteklenen temel API'ler
+
+Yerel `MonetSU` API'si ve Shizuku uyumlu Binder protokolü aşağıdaki yetenekleri sunar (sunucu API 13, yama 6). Ayrıntılar için [yerel API kaynak koduna](api/api/src/main/java/com/monetcarlos/monetsu/MonetSU.java) ve aşağıdaki geliştirici entegrasyon kılavuzuna bakın
+
+| API | Kullanım amacı |
+| --- | --- |
+| `pingBinder()`, `getVersion()`, `getServerPatchVersion()`, `getUid()` | Bağlantı, sürüm ve hizmet kimliği |
+| `addBinderReceivedListenerSticky()`, `addBinderDeadListener()` | Bağlantı ve bağlantı kesilmesi geri çağrıları |
+| `checkSelfPermission()`, `requestPermission()`, `shouldShowRequestPermissionRationale()`, `addRequestPermissionResultListener()` | Kullanıcı yetkilendirmesi ve sonuçların işlenmesi |
+| `bindUserService()`, `peekUserService()`, `unbindUserService()` | İstemci UserService yönetimi |
+| `transactRemote()`, `MonetSUBinderWrapper`, `checkRemotePermission()` | Yetkilendirilmiş sistem Binder çağrıları ve hizmet izinlerinin denetlenmesi |
+
+Eski `newProcess()` uç noktası eski protokollerle uyumluluk için korunmaktadır ancak yöntem yerel SDK'da özeldir (private). Yeni entegrasyonlar için herkese açık UserService arayüzlerini kullanın. Binder almak, izin almak anlamına gelmez; yetkiyi denetleyin ve reddedilme, sürenin dolması ve bağlantı kesilmelerini işleyin. Gerçekte hangi sistem çağrılarının çalışacağı cihaz politikasına, hizmet kimliğine ve Android sürümüne bağlıdır
+
+### Çevrimdışı başlatma, açılış ve kurtarma
+
+- Çevrimdışı başlatma, başarılı kablosuz başlatmadan sonra yetkilendirilmiş bir yerel yardımcı hazırlar. Yardımcı kullanılabilir olduğu sürece aynı açılış oturumunda hizmeti Wi-Fi olmadan yeniden başlatabilir. İlk ADB eşleştirmesini atlamaz; cihazın yeniden başlatılması veya uygulamanın güncellenmesi hazırlığı geçersiz kılabilir
+- Kablosuz hata ayıklama veya ön hazırlıkla açılışta başlatma için cihaz kilidinin ilk kez açılması, Wi-Fi ve mevcut eşleştirme gerekir. Root modunda önceden verilmiş Root izni gerekir. Yetkilendirilmiş TCP ile açılışta başlatma yalnızca Android'in etkin tuttuğu, önceden yetkilendirilmiş yerel dinleyiciye yeniden bağlanır; yeni bir dinleyici açmaz. Geleneksel TLS'siz TCP isteğe bağlıdır ve bir ADB bağlantı noktasını ağa açabilir
+- Otomatik kurtarma ve süreç izleme, beklenmedik hizmet arızalarında en fazla üç kez yeniden başlatmayı dener. Elle durdurma kurtarmayı duraklatır. Üreticinin arka plan kısıtlamaları ve sistemin zorla durdurma işlemi kurtarmayı engelleyebilir
+
+### Yaygın sorunlar
+
+- **İstemci hizmetin çalışmadığını söylüyor:** MonetSU ana ekranındaki hizmet durumunu kontrol edin, istemciyi yeniden açıp yetki isteyin; uygun uyumluluk eklentisini yalnızca gerekiyorsa yükleyin. Başka bir yöneticinin aynı istemciye bağlanmaya çalışıp çalışmadığını ve istemcinin farklı bir API kullanıp kullanmadığını kontrol edin
+- **Kablosuz veya Root ile başlatma başarısız:** Android'in kablosuz hata ayıklama ayarını, eşleştirmeyi, yerel ağ erişimini (Android 17+) veya Root yöneticisindeki onayı denetleyin. Çevrimdışı başlatma kullanılamıyorsa yetkilendirilmiş kablosuz hata ayıklamayla bir kez daha başlatın; bilgisayar kullanıyorsanız güncel başlatma komutunu MonetSU'dan tekrar kopyalayın
+- **Yetkilendirme iletişim kutusu görünmüyor veya işlem başarısız:** Uygulamanın yetki durumunu, yalnızca elle onay modunu ve hizmet kimliğini denetleyin. Zorla yetki vermek için sistem güvenliğini devre dışı bırakmayın. Tekrarlanan sorunlarda Sistem günlükleri → Başlatma ve kurtarma tanılaması bölümünü kullanın; sorun bildirirken MonetSU sürümünü, Android sürümünü, cihaz markasını, başlatma modunu ve ilgili hataları belirtin
 
 ## Geliştirici Rehberi: MonetSU Yetkilendirmesi
 

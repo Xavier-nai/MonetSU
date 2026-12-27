@@ -28,8 +28,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="docs/badges/download-github.svg" alt="GitHub Releases"></a>
-  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="docs/badges/download-gitee.svg" alt="Gitee Releases"></a>
+  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="https://img.shields.io/github/v/release/monetcarlos2026/MonetSU?label=GitHub&amp;labelColor=343e50&amp;color=1855a5&amp;style=flat" height="26" alt="GitHub Releases"></a>
+  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgitee.com%2Fapi%2Fv5%2Frepos%2Fmonetcarlos%2Fmonetsu%2Freleases%2Flatest&amp;query=%24.tag_name&amp;label=Gitee&amp;labelColor=343e50&amp;color=aa403d&amp;style=flat" height="26" alt="Gitee Releases"></a>
 </p>
 
 ## プロジェクト概要
@@ -82,6 +82,46 @@ MonetSU は [Shizuku](https://github.com/RikkaApps/Shizuku) を大幅にカス�
 - **設定検索と統一された操作。** 設定の名称や説明から項目を検索できます。検索欄とリストを押したときの反応に一貫したデザインを適用しています。ダイアログのタイトルと下部の操作ボタンは固定され、内容のみ独立してスクロールします
 - **多言語インターフェース。** 12 言語に対応し、システム言語の自動選択と手動切り替え、アラビア語・ウイグル語の右から左へのレイアウトに対応します
 - **モジュール構成。** 管理アプリ、サーバー、クライアント API を独立したモジュールに分割しています。主に Kotlin と Java で記述され、C++、C、AIDL、CMake、Shell のコンポーネントを含みます。起動時の接続再試行、復旧戦略、診断記録を実装しています
+
+## 動作の仕組みとトラブルシューティング
+
+### Root 起動と権限縮小
+
+- **有効にする方法：** Root 化済みの端末で設定を開き、「Root 権限を放棄」を検索して有効にします（既定では無効）。サービスを停止した後、「Root で起動」を選択し、Root マネージャーで要求を許可してください
+- **動作の仕組み：** Root 権限を付与された起動処理は `libmonetsu.so` を起動します。サーバーを起動する前に UID と GID を 2000（Shell）に切り替え、補助グループを破棄し、権限の昇格を防ぎ、Linux capabilities が残っていないことを確認します。確認に失敗した場合は、黙って Root として動作するのではなく、起動を中止します
+- **注意事項：** 通常の Root モードでは UID 0、ADB モードでは初めから UID 2000 を使用します。権限縮小は Root 起動時のみ有効で、端末を Root 化する機能ではなく、Root 固有の権限も失われます。SELinux と Android の制限は引き続き適用されます。Root 権限が必要な操作は Shell モードでは実行できません
+
+### Shizuku と Dhizuku の互換性
+
+- **動作の仕組み：** サービスの起動後、互換クライアントの Provider（`.monetsu` または `.shizuku`）に Android Binder を渡します。呼び出し元アプリの身元を検証し、ユーザーが MonetSU でクライアントを承認した後に、特権を必要とする呼び出しが許可されます。承認は Shizuku とは独立しています
+- **有効にする方法と使い方：** 多くの Shizuku API クライアントは、内蔵のプロトコル互換機能で動作します。クライアントが元のパッケージ名を確認する場合は、「設定 → 互換プラグイン」から任意の Shizuku 互換プラグインをインストールしてください。MonetSU を起動してクライアントを開き直し、権限をリクエストします。プラグインはパッケージを認識させるためのものであり、第2の Shizuku サーバーではありません。元のアプリと同じパッケージ名のプラグインを同時にインストールすることはできません
+- **Dhizuku：** 44.26.1224 以降で利用できます。任意のプラグインはパッケージの認識に使用されますが、互換サービスを利用するには、Android のデバイスまたはプロファイルのオーナーに MonetSU がすでに設定され、デバイス管理者が有効であり、互換サービスが有効になっている必要があります。現在のセッションで承認されたクライアントが実行できるのは、対象となるアプリの非表示化、一時停止、復元のみです。Dhizuku API のすべてに対応するわけではなく、オーナー権限を自動取得したり、Root や ADB の代わりになったりするものでもありません。オーナー設定前にデバイスオーナーの解除手順を確認してください。元の Dhizuku とその互換プラグインは共存できません
+
+### 対応する主要 API
+
+ネイティブの `MonetSU` API と Shizuku 互換の Binder プロトコルは、以下の機能を提供します（サーバー API 13、パッチバージョン 6）。[ネイティブ API ソース](api/api/src/main/java/com/monetcarlos/monetsu/MonetSU.java) と下記の開発者向け連携ガイドも参照してください
+
+| API | 用途 |
+| --- | --- |
+| `pingBinder()`, `getVersion()`, `getServerPatchVersion()`, `getUid()` | 接続状態、バージョン、サービスの実行ユーザーの確認 |
+| `addBinderReceivedListenerSticky()`, `addBinderDeadListener()` | 接続と切断のコールバック |
+| `checkSelfPermission()`, `requestPermission()`, `shouldShowRequestPermissionRationale()`, `addRequestPermissionResultListener()` | ユーザーの承認と結果の処理 |
+| `bindUserService()`, `peekUserService()`, `unbindUserService()` | クライアントの UserService の管理 |
+| `transactRemote()`, `MonetSUBinderWrapper`, `checkRemotePermission()` | 承認済みのシステム Binder 呼び出しとサービス権限の確認 |
+
+旧バージョンの `newProcess()` エンドポイントは旧プロトコルとの互換性のために残っていますが、ネイティブ SDK のメソッドは非公開です。新規連携には公開されている UserService インターフェースを使用してください。Binder の受信は権限の付与を意味しません。承認状態を確認し、拒否、期限切れ、切断を処理してください。実際に利用できるシステム呼び出しは端末のポリシー、サービスの実行ユーザー、Android バージョンによって決まります
+
+### オフライン起動、端末起動時の開始、復旧
+
+- オフライン起動では、ワイヤレス起動が成功した後に承認済みのローカルヘルパーを準備します。ヘルパーが利用可能であれば、端末を再起動するまで Wi-Fi がなくてもサービスを再起動できます。最初の ADB ペアリングを省略するものではなく、端末の再起動やアプリの更新で利用できなくなる場合があります
+- 端末起動時にワイヤレスデバッグまたは事前準備を使用する場合は、初回のロック解除、Wi-Fi、既存のペアリングが必要です。Root モードでは事前の Root 権限の付与が必要です。起動時に認証済み TCP を使用する機能では、Android が維持している許可済みのローカルリスナーにのみ再接続し、新規リスナーは開きません。従来の非 TLS TCP は任意の機能で、ADB ポートがネットワークに公開される可能性があります
+- 自動復旧とプロセス監視では、予期しないサービス停止時に最大3回再試行します。手動で停止した場合は復旧が一時停止します。メーカーによるバックグラウンド制限やシステムによる強制停止が復旧を妨げる場合があります
+
+### よくある問題
+
+- **クライアントにサービスが動作していないと表示される：** MonetSU のホーム画面で状態を確認し、クライアントを開き直して権限をリクエストしてください。必要な場合のみ適切な互換プラグインをインストールします。別の管理アプリが同じクライアントと競合していないか、クライアントが別の API を使用していないか確認してください
+- **ワイヤレスまたは Root 起動に失敗する：** Android のワイヤレスデバッグ、ペアリング、ローカルネットワークへのアクセス（Android 17 以降）、または Root マネージャーでの承認を確認してください。オフライン起動が利用できない場合は、承認済みのワイヤレスデバッグで再度起動してください。PC を使う場合は MonetSU から現在の起動コマンドをコピーします
+- **承認ダイアログが表示されない、または処理に失敗する：** アプリの承認状態、「手動承認のみ」の設定、サービスの実行ユーザーを確認してください。権限付与を強制するためにシステムのセキュリティを無効にしないでください。問題が繰り返し発生する場合は、「システムログ → 起動と復旧の診断」を利用し、問題報告に MonetSU のバージョン、Android バージョン、端末メーカー、起動モード、関連するエラーを添付してください
 
 ## 開発者ガイド：MonetSU の権限付与
 

@@ -28,8 +28,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="docs/badges/download-github.svg" alt="GitHub Releases"></a>
-  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="docs/badges/download-gitee.svg" alt="Gitee Releases"></a>
+  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="https://img.shields.io/github/v/release/monetcarlos2026/MonetSU?label=GitHub&amp;labelColor=343e50&amp;color=1855a5&amp;style=flat" height="26" alt="GitHub Releases"></a>
+  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgitee.com%2Fapi%2Fv5%2Frepos%2Fmonetcarlos%2Fmonetsu%2Freleases%2Flatest&amp;query=%24.tag_name&amp;label=Gitee&amp;labelColor=343e50&amp;color=aa403d&amp;style=flat" height="26" alt="Gitee Releases"></a>
 </p>
 
 ## Gambaran Umum
@@ -82,6 +82,46 @@ Setelah layanan MonetSU dimulai melalui debugging nirkabel, ADB komputer, atau l
 - **Pencarian pengaturan dan interaksi yang konsisten.** Temukan pengaturan berdasarkan nama atau deskripsi. Kolom pencarian dan umpan balik saat daftar ditekan mengikuti gaya visual yang seragam. Judul dialog dan tombol tindakan di bawah tetap pada tempatnya saat konten digulir secara terpisah.
 - **Antarmuka multibahasa.** Mendukung 12 bahasa antarmuka, dengan pemilihan bahasa sistem secara otomatis atau penggantian manual serta tata letak kanan-ke-kiri untuk bahasa Arab dan Uyghur.
 - **Arsitektur modular.** Pengelola, server, dan API klien disusun dalam modul terpisah. Proyek ini terutama ditulis dalam Kotlin dan Java, dengan komponen C++, C, AIDL, CMake, dan Shell. Proses pemulaian mencakup percobaan koneksi ulang, strategi pemulihan, dan catatan diagnostik.
+
+## Cara kerja dan pemecahan masalah
+
+### Mulai dengan Root dan pelepasan hak istimewa
+
+- **Cara mengaktifkan:** Pada perangkat yang telah memiliki akses Root, buka Setelan, cari “Lepaskan hak Root”, aktifkan opsi tersebut (nonaktif secara default), lalu hentikan layanan dan pilih “Mulai dengan Root”. Setujui permintaan di pengelola Root perangkat Anda
+- **Cara kerja:** Peluncur yang telah memperoleh izin Root menjalankan `libmonetsu.so`. Sebelum menjalankan server, peluncur mengubah UID dan GID proses menjadi 2000 (Shell), menghapus keanggotaan grup tambahan, mencegah peningkatan hak istimewa, dan memeriksa bahwa tidak ada kapabilitas Linux yang tersisa. Jika pemeriksaan gagal, proses mulai layanan dihentikan, bukan diam-diam dijalankan dengan Root
+- **Penting:** Mode Root biasa menggunakan UID 0, sedangkan mode ADB sudah menggunakan UID 2000. Pelepasan hak istimewa hanya berlaku saat mulai dengan Root, tidak memberikan akses Root pada perangkat, dan menghilangkan kapabilitas khusus Root. Pembatasan SELinux dan Android tetap berlaku. Operasi yang memerlukan Root tidak dapat dilakukan dalam mode Shell
+
+### Kompatibilitas Shizuku dan Dhizuku
+
+- **Cara kerja:** Setelah layanan berjalan, layanan mengirimkan Android Binder ke Provider klien yang kompatibel (`.monetsu` atau `.shizuku`). Layanan memverifikasi identitas aplikasi pemanggil; panggilan berhak istimewa hanya diterima setelah pengguna mengotorisasi klien di MonetSU. Otorisasi ini terpisah dari Shizuku
+- **Aktivasi dan penggunaan:** Banyak klien API Shizuku berfungsi melalui kompatibilitas protokol bawaan. Jika klien memeriksa nama paket asli, pasang plugin kompatibilitas Shizuku opsional di Setelan → Plugin kompatibilitas. Mulai MonetSU, lalu buka kembali klien untuk meminta otorisasi. Plugin hanya menyediakan pengenalan nama paket, bukan server Shizuku kedua. Aplikasi asli dan plugin dengan nama paket yang sama tidak dapat terpasang bersamaan
+- **Dhizuku:** Tersedia mulai versi 44.26.1224. Plugin opsional menyediakan pengenalan nama paket, tetapi layanan kompatibilitas mengharuskan MonetSU sudah menjadi pemilik perangkat/profil Android, berstatus administrator aktif, dan layanan kompatibilitas harus diaktifkan. Klien yang diberi izin untuk sesi tersebut hanya dapat menyembunyikan, menangguhkan, atau memulihkan aplikasi yang memenuhi syarat. Fitur ini bukan dukungan API Dhizuku secara penuh, tidak memberikan status pemilik secara otomatis, dan bukan pengganti Root atau ADB. Baca panduan penghapusan status pemilik perangkat sebelum mengonfigurasi kepemilikan; aplikasi Dhizuku asli dan pluginnya tidak dapat terpasang bersamaan
+
+### API inti yang didukung
+
+API native `MonetSU` dan protokol Binder yang kompatibel dengan Shizuku menyediakan kemampuan berikut (API server 13, patch 6). Lihat [kode sumber API native](api/api/src/main/java/com/monetcarlos/monetsu/MonetSU.java) dan panduan integrasi pengembang di bawah ini
+
+| API | Kegunaan |
+| --- | --- |
+| `pingBinder()`, `getVersion()`, `getServerPatchVersion()`, `getUid()` | Status koneksi, versi, dan identitas layanan |
+| `addBinderReceivedListenerSticky()`, `addBinderDeadListener()` | Callback saat koneksi tersambung dan terputus |
+| `checkSelfPermission()`, `requestPermission()`, `shouldShowRequestPermissionRationale()`, `addRequestPermissionResultListener()` | Otorisasi oleh pengguna dan penanganan hasilnya |
+| `bindUserService()`, `peekUserService()`, `unbindUserService()` | Pengelolaan UserService klien |
+| `transactRemote()`, `MonetSUBinderWrapper`, `checkRemotePermission()` | Panggilan Binder sistem yang terotorisasi dan pemeriksaan izin layanan |
+
+Endpoint lama `newProcess()` tetap tersedia untuk kompatibilitas protokol lama, tetapi metodenya bersifat privat dalam SDK native. Untuk integrasi baru, gunakan antarmuka publik UserService. Menerima Binder tidak berarti memperoleh izin; periksa status otorisasi dan tangani penolakan, kedaluwarsa izin, serta koneksi yang terputus. Kebijakan perangkat, identitas layanan, dan versi Android menentukan panggilan sistem mana yang benar-benar dapat digunakan
+
+### Mulai luring, mulai saat boot, dan pemulihan
+
+- Mulai secara luring menyiapkan proses pembantu lokal yang terotorisasi setelah berhasil memulai layanan secara nirkabel. Proses tersebut dapat memulai ulang layanan tanpa Wi-Fi dalam sesi boot yang sama selama masih tersedia. Fitur ini tidak melewati penyandingan ADB awal, dan memulai ulang perangkat atau memperbarui aplikasi dapat membuat persiapan tersebut tidak berlaku
+- Mulai saat boot melalui debugging nirkabel atau persiapan awal memerlukan pembukaan kunci pertama, Wi-Fi, dan penyandingan yang sudah ada. Mode Root memerlukan izin Root yang telah diberikan. TCP terotorisasi saat boot hanya menyambungkan kembali ke port lokal yang telah diotorisasi dan masih aktif di Android; fitur ini tidak membuka port baru. TCP tradisional tanpa TLS bersifat opsional dan dapat membuat port ADB dapat diakses dari jaringan
+- Pemulihan otomatis dan penjaga proses mencoba memulihkan layanan yang berhenti secara tidak terduga hingga tiga kali. Penghentian manual menjeda pemulihan. Pembatasan aktivitas latar belakang dari produsen serta penghentian paksa oleh sistem dapat menghalangi pemulihan
+
+### Masalah umum
+
+- **Klien melaporkan layanan tidak berjalan:** Periksa status di halaman utama MonetSU, buka ulang klien, lalu minta otorisasi; pasang plugin kompatibilitas terkait hanya bila diperlukan. Periksa apakah pengelola lain bersaing melayani klien yang sama dan apakah klien menggunakan API yang berbeda
+- **Gagal mulai secara nirkabel atau dengan Root:** Periksa debugging nirkabel Android, penyandingan, akses jaringan lokal (Android 17 ke atas), atau persetujuan di pengelola Root. Jika mulai luring tidak tersedia, mulai sekali lagi melalui debugging nirkabel yang terotorisasi; apabila menggunakan komputer, salin perintah mulai terbaru dari MonetSU
+- **Dialog otorisasi tidak muncul atau operasi gagal:** Periksa status otorisasi aplikasi, mode “Hanya persetujuan manual”, serta identitas layanan. Jangan menonaktifkan keamanan sistem untuk memaksakan pemberian izin. Jika kegagalan terus berulang, gunakan Log sistem → Diagnostik mulai dan pemulihan, lalu sertakan versi MonetSU, versi Android, merek perangkat, cara memulai layanan, dan kesalahan yang relevan saat melaporkan masalah
 
 ## Panduan Pengembang: Otorisasi MonetSU
 

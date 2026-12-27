@@ -28,8 +28,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="docs/badges/download-github.svg" alt="GitHub Releases"></a>
-  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="docs/badges/download-gitee.svg" alt="Gitee Releases"></a>
+  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="https://img.shields.io/github/v/release/monetcarlos2026/MonetSU?label=GitHub&amp;labelColor=343e50&amp;color=1855a5&amp;style=flat" height="26" alt="GitHub Releases"></a>
+  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgitee.com%2Fapi%2Fv5%2Frepos%2Fmonetcarlos%2Fmonetsu%2Freleases%2Flatest&amp;query=%24.tag_name&amp;label=Gitee&amp;labelColor=343e50&amp;color=aa403d&amp;style=flat" height="26" alt="Gitee Releases"></a>
 </p>
 
 ## 專案簡介
@@ -82,6 +82,46 @@ MonetSU 是基於 [Shizuku](https://github.com/RikkaApps/Shizuku) 深度客製�
 - **設定搜尋與統一互動**。支援依設定名稱與說明快速查找選項，搜尋欄與清單按壓回饋風格一致；對話框標題與底部操作按鈕固定，中間內容獨立捲動
 - **多語言支援**。提供 12 種介面語言，可跟隨系統或手動切換，支援阿拉伯語、維吾爾語等由右至左的介面配置
 - **模組化維護**。管理端、服務端與用戶端 API 分模組組織。專案以 Kotlin 和 Java 為主，另包含 C++、C、AIDL、CMake 及 Shell 元件。啟動流程包含連線重試、復原策略與可查看的診斷記錄
+
+## 運作原理與使用指南
+
+### Root 啟動與降權啟動
+
+- **啟用方式**：已 Root 的裝置可在設定搜尋「降權啟動」，開啟開關（預設關閉），停止目前服務後選擇 Root 啟動，並在裝置的 Root 管理器確認授權
+- **運作原理**：取得 Root 授權後呼叫 `libmonetsu.so` 啟動器，在啟動服務前將程序 UID 與 GID 切換為 2000（Shell），清除附加群組、禁止再次提升權限，並檢查是否已移除 Linux capabilities。降權檢查失敗時會中止啟動，不會暗中改為 Root 執行
+- **注意事項**：一般 Root 模式為 UID 0，ADB 模式本身為 UID 2000。降權僅影響 Root 啟動，不會為裝置取得 Root，且不再具備 Root 專屬能力，仍受 SELinux 與 Android 系統限制。需要 Root 的操作無法在 Shell 模式下完成
+
+### Shizuku 與 Dhizuku 相容性
+
+- **運作原理**：服務啟動後，透過相容的用戶端 Provider（`.monetsu` 或 `.shizuku`）交付 Android Binder。服務會驗證呼叫應用程式的身分，經使用者在 MonetSU 內授權後才允許特權呼叫，與 Shizuku 的授權記錄彼此獨立
+- **啟用方式**：內建協定相容支援許多 Shizuku API 用戶端。若用戶端必須辨識原版套件名稱，可在「設定 → 相容外掛」安裝選用的 Shizuku 相容外掛，啟動 MonetSU 後重新開啟用戶端申請授權。外掛用於套件名稱辨識，並非第二個 Shizuku 服務；原版與相同套件名稱的外掛無法同時安裝
+- **Dhizuku**：自 44.26.1224 起支援部分相容功能。選用外掛提供套件名稱辨識，但相容服務要求 MonetSU 已成為 Android 裝置或設定檔擁有者、管理員處於有效狀態且相容服務已啟用。取得本次工作階段授權的用戶端僅可隱藏、暫停或復原符合條件的應用程式，並非完整 Dhizuku API，也不會自動取得擁有者身分或取代 Root/ADB。設定前請先閱讀裝置擁有者解除引導；原版 Dhizuku 與其外掛無法共存
+
+### 支援的核心 API
+
+`MonetSU` 獨立 API 與 Shizuku 相容 Binder 協定提供下列功能（服務端 API 13，修補版本 6），詳見 [API 原始碼](api/api/src/main/java/com/monetcarlos/monetsu/MonetSU.java) 及下方開發者接入指南
+
+| API | 用途 |
+| --- | --- |
+| `pingBinder()`、`getVersion()`、`getServerPatchVersion()`、`getUid()` | 查詢連線、版本與服務執行身分 |
+| `addBinderReceivedListenerSticky()`、`addBinderDeadListener()` | 連線與斷線回呼 |
+| `checkSelfPermission()`、`requestPermission()`、`shouldShowRequestPermissionRationale()`、`addRequestPermissionResultListener()` | 使用者授權與結果處理 |
+| `bindUserService()`、`peekUserService()`、`unbindUserService()` | 管理用戶端 UserService |
+| `transactRemote()`、`MonetSUBinderWrapper`、`checkRemotePermission()` | 已獲授權的系統 Binder 呼叫與服務權限檢查 |
+
+舊版 `newProcess()` 服務端介面保留用於舊協定相容，但原生 SDK 中該方法為私有，新接入建議使用公開的 UserService 介面。收到 Binder 不等於取得權限，必須檢查授權並處理拒絕、到期及斷線。實際可使用的系統呼叫取決於服務執行身分、裝置政策及 Android 版本
+
+### 離線啟動、開機自動啟動與復原
+
+- 無線偵錯成功啟動後可準備已獲授權的本機離線啟動器。本次開機內，只要啟動器仍可使用，就能在中斷 Wi-Fi 後重新啟動服務。首次需要正常 ADB 配對，重新啟動裝置或更新應用程式可能使準備狀態失效
+- 無線偵錯自動啟動或預先準備需要首次解鎖、Wi-Fi 及既有配對。Root 自動啟動需要既有的 Root 授權。已授權 TCP 自動啟動僅重新連線至系統仍保留的已授權本機連接埠，不主動開放新連接埠；傳統非 TLS TCP 為選用功能，可能將 ADB 連接埠暴露於區域網路
+- 斷線自動復原與程序監控在服務意外停止時最多重試三次。手動停止會暫停自動復原，廠商背景限制及系統強制停止仍可能阻止復原
+
+### 常見問題
+
+- **用戶端顯示服務未執行**：先檢查 MonetSU 首頁服務狀態，再開啟用戶端申請授權；僅在需要時安裝對應相容外掛。檢查是否同時執行其他授權管理器造成用戶端連線衝突，以及用戶端是否使用其他 API
+- **無線或 Root 啟動失敗**：檢查無線偵錯、配對、本機網路存取權限（Android 17 及以上）或 Root 管理器授權。離線啟動不可使用時重新透過已獲授權的無線偵錯啟動一次；使用電腦啟動時從 MonetSU 重新複製目前的啟動命令
+- **沒有授權對話框或操作失敗**：檢查應用程式授權狀態、是否啟用僅允許手動授權及服務執行身分，不要為強行授權而關閉系統安全保護。反覆失敗時，在「系統記錄」查看啟動與復原診斷，回報 MonetSU 版本、Android 版本、裝置品牌、啟動方式及相關錯誤
 
 ## 開發者接入 MonetSU 授權
 

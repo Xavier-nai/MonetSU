@@ -28,8 +28,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="docs/badges/download-github.svg" alt="GitHub Releases"></a>
-  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="docs/badges/download-gitee.svg" alt="Gitee Releases"></a>
+  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="https://img.shields.io/github/v/release/monetcarlos2026/MonetSU?label=GitHub&amp;labelColor=343e50&amp;color=1855a5&amp;style=flat" height="26" alt="GitHub Releases"></a>
+  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgitee.com%2Fapi%2Fv5%2Frepos%2Fmonetcarlos%2Fmonetsu%2Freleases%2Flatest&amp;query=%24.tag_name&amp;label=Gitee&amp;labelColor=343e50&amp;color=aa403d&amp;style=flat" height="26" alt="Gitee Releases"></a>
 </p>
 
 ## 프로젝트 소개
@@ -82,6 +82,46 @@ MonetSU는 [Shizuku](https://github.com/RikkaApps/Shizuku)를 기반으로 대�
 - **설정 검색 및 일관된 상호작용.** 이름이나 설명으로 설정 항목을 찾을 수 있습니다. 검색창과 목록 터치 피드백에 일관된 디자인을 적용했습니다. 대화상자의 제목과 하단 작업 버튼은 고정되며 내용은 독립적으로 스크롤됩니다.
 - **다국어 인터페이스.** 12개 언어, 시스템 언어 자동 선택 및 수동 전환, 아랍어와 위구르어의 오른쪽에서 왼쪽으로 읽는 레이아웃을 지원합니다.
 - **모듈형 구조.** 관리자, 서버 및 클라이언트 API를 독립된 모듈로 구성합니다. 주로 Kotlin과 Java로 작성되었으며 C++, C, AIDL, CMake 및 Shell 구성 요소도 포함합니다. 시작 과정에서 연결 재시도, 복구 전략 및 진단 기록을 제공합니다.
+
+## 작동 원리와 문제 해결
+
+### 루트 권한으로 시작 및 권한 축소
+
+- **활성화 방법:** 루팅된 기기에서 설정을 열고 ‘루트 권한 내려놓기’를 검색하여 활성화하세요(기본값은 꺼짐). 서비스를 중지한 후 ‘루트 권한으로 시작’을 선택하고 루트 관리자에서 권한 요청을 승인하세요.
+- **작동 원리:** 루트 권한을 승인받은 시작 실행기가 `libmonetsu.so`를 실행합니다. 서버를 시작하기 전에 UID와 GID를 2000(Shell)으로 전환하고 보조 그룹을 제거하며, 권한 상승을 방지하고 남아 있는 Linux capability가 없는지 확인합니다. 확인에 실패하면 사용자 모르게 루트 권한으로 실행하는 대신 시작을 중단합니다.
+- **주의사항:** 일반 루트 모드의 UID는 0이며, ADB 모드는 처음부터 UID 2000을 사용합니다. 권한 축소는 루트 권한으로 시작할 때만 적용되며, 기기를 루팅하는 기능이 아닙니다. 루트 전용 권한은 제거되고 SELinux와 Android의 제한은 계속 적용됩니다. 루트 권한이 필요한 작업은 Shell 모드에서 실행할 수 없습니다.
+
+### Shizuku 및 Dhizuku 호환 기능
+
+- **작동 원리:** 서비스가 시작되면 호환되는 클라이언트 Provider(`.monetsu` 또는 `.shizuku`)에 Android Binder를 전달합니다. 호출하는 앱의 신원을 확인하고, 사용자가 MonetSU에서 클라이언트를 승인한 후에 특권이 필요한 호출을 허용합니다. 권한 승인은 Shizuku와 독립적으로 이루어집니다.
+- **활성화 및 사용 방법:** 많은 Shizuku API 클라이언트는 내장된 프로토콜 호환 기능으로 실행할 수 있습니다. 클라이언트가 원본 패키지 이름을 확인하는 경우 ‘설정 → 호환 플러그인’에서 선택 사항인 Shizuku 호환 플러그인을 설치하세요. MonetSU를 시작하고 클라이언트를 다시 열어 권한을 요청합니다. 플러그인은 패키지 인식만 제공하며, 두 번째 Shizuku 서비스가 아닙니다. 원본 앱과 같은 패키지 이름을 사용하는 플러그인은 공존할 수 없습니다.
+- **Dhizuku:** 44.26.1224 버전부터 사용할 수 있습니다. 선택 사항인 플러그인은 패키지 인식을 제공하지만, 호환 서비스를 사용하려면 MonetSU가 이미 Android의 기기 또는 프로필 소유자이고 기기 관리자 상태가 활성화되어 있으며 호환 서비스가 켜져 있어야 합니다. 현재 세션에서 권한을 승인받은 클라이언트는 조건에 맞는 앱의 숨기기, 일시중지 또는 복원만 실행할 수 있습니다. 모든 Dhizuku API를 지원하는 것은 아니며 자동으로 소유자 권한을 부여하거나 루트 또는 ADB를 대체하지 않습니다. 소유자를 설정하기 전에 기기 소유자 해제 안내를 읽어 보세요. 원본 Dhizuku와 해당 플러그인은 공존할 수 없습니다.
+
+### 지원하는 핵심 API
+
+독립 `MonetSU` API와 Shizuku 호환 Binder 프로토콜은 다음 기능을 제공합니다(서버 API 13, 패치 버전 6). [독립 API 소스 코드](api/api/src/main/java/com/monetcarlos/monetsu/MonetSU.java) 및 아래의 개발자 연동 가이드를 참조하세요.
+
+| API | 용도 |
+| --- | --- |
+| `pingBinder()`, `getVersion()`, `getServerPatchVersion()`, `getUid()` | 연결 상태, 버전 및 서비스 실행 주체 확인 |
+| `addBinderReceivedListenerSticky()`, `addBinderDeadListener()` | 연결 및 연결 끊김 콜백 |
+| `checkSelfPermission()`, `requestPermission()`, `shouldShowRequestPermissionRationale()`, `addRequestPermissionResultListener()` | 사용자 권한 승인 및 결과 처리 |
+| `bindUserService()`, `peekUserService()`, `unbindUserService()` | 클라이언트 UserService 관리 |
+| `transactRemote()`, `MonetSUBinderWrapper`, `checkRemotePermission()` | 권한이 승인된 시스템 Binder 호출 및 서비스 권한 확인 |
+
+이전 `newProcess()` 엔드포인트는 기존 프로토콜과의 호환성을 위해 유지되지만, 독립 SDK의 해당 메서드는 비공개(private)입니다. 새로운 연동에는 공개 UserService 인터페이스를 사용하세요. Binder를 받는 것만으로는 권한이 부여되지 않으므로 승인 상태를 확인하고 거부, 만료 및 연결 끊김을 처리해야 합니다. 실제로 실행할 수 있는 시스템 호출은 기기 정책, 서비스 실행 주체 및 Android 버전에 따라 달라집니다.
+
+### 오프라인 시작, 부팅 시 시작 및 복구
+
+- 오프라인 시작은 무선 시작에 성공한 후 승인된 로컬 시작 도우미를 준비합니다. 도우미를 사용할 수 있는 동안에는 같은 부팅 세션에서 Wi-Fi 없이 서비스를 다시 시작할 수 있습니다. 처음 ADB 페어링하는 절차를 우회하지 않으며, 기기를 재부팅하거나 앱을 업데이트하면 사용할 수 없게 될 수 있습니다.
+- 부팅 시 무선 디버깅 또는 사전 준비를 사용하려면 첫 잠금 해제, Wi-Fi 및 기존 페어링이 필요합니다. 루트 모드에는 기존 루트 권한 승인이 필요합니다. 부팅 시 인증된 TCP 기능은 Android가 활성 상태로 유지한 기존 승인 로컬 리스너에만 다시 연결하며 새 리스너를 열지 않습니다. 기존 비 TLS TCP는 선택 사항으로, ADB 포트가 네트워크에 노출될 수 있습니다.
+- 자동 복구 및 프로세스 감시는 예기치 않게 서비스가 중지되면 최대 세 번 다시 시도합니다. 수동으로 중지하면 복구가 일시 정지됩니다. 제조사의 백그라운드 실행 제한과 시스템의 강제 종료로 인해 복구가 불가능할 수 있습니다.
+
+### 자주 발생하는 문제
+
+- **클라이언트에 서비스가 실행 중이 아니라고 표시됨:** MonetSU 홈 화면의 서비스 상태를 확인하고 클라이언트를 다시 열어 권한을 요청하세요. 필요한 경우에만 적절한 호환 플러그인을 설치합니다. 다른 관리자 앱이 같은 클라이언트와 충돌하고 있지 않은지, 클라이언트가 다른 API를 사용하는지도 확인하세요.
+- **무선 또는 루트 권한으로 시작하지 못함:** Android의 무선 디버깅, 페어링, 로컬 네트워크 액세스(Android 17 이상) 또는 루트 관리자의 권한 승인을 확인하세요. 오프라인 시작을 사용할 수 없다면 승인된 무선 디버깅을 통해 한 번 다시 시작하세요. PC를 사용할 경우 MonetSU에서 현재 시작 명령을 복사합니다.
+- **권한 승인 대화상자가 표시되지 않거나 작업 실패:** 앱의 권한 승인 상태, ‘수동 승인만 허용’ 모드 및 서비스 실행 주체를 확인하세요. 권한을 강제로 승인하기 위해 시스템 보안 기능을 비활성화하지 마세요. 문제가 반복되면 ‘시스템 로그 → 시작 및 복구 진단’을 확인하고, 문제를 보고할 때 MonetSU 버전, Android 버전, 기기 브랜드, 시작 모드 및 관련 오류를 함께 첨부하세요.
 
 ## 개발자 가이드: MonetSU 권한 부여 연동
 

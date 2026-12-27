@@ -28,8 +28,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="docs/badges/download-github.svg" alt="GitHub Releases"></a>
-  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="docs/badges/download-gitee.svg" alt="Gitee Releases"></a>
+  <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="https://img.shields.io/github/v/release/monetcarlos2026/MonetSU?label=GitHub&amp;labelColor=343e50&amp;color=1855a5&amp;style=flat" height="26" alt="GitHub Releases"></a>
+  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgitee.com%2Fapi%2Fv5%2Frepos%2Fmonetcarlos%2Fmonetsu%2Freleases%2Flatest&amp;query=%24.tag_name&amp;label=Gitee&amp;labelColor=343e50&amp;color=aa403d&amp;style=flat" height="26" alt="Gitee Releases"></a>
 </p>
 
 ## Overview
@@ -82,6 +82,46 @@ Once the MonetSU service is started through wireless debugging, computer ADB, or
 - **Settings search and consistent interactions.** Find settings by name or description. Search fields and list press feedback follow a consistent visual style. Dialog titles and bottom action buttons remain fixed while the content scrolls independently.
 - **Multilingual interface.** Supports 12 interface languages, with automatic system-language selection or manual switching, and right-to-left layouts for Arabic and Uyghur.
 - **Modular architecture.** The manager, server and client API are organized into separate modules. The project is primarily written in Kotlin and Java, with C++, C, AIDL, CMake and Shell components. Startup includes connection retries, recovery strategies, and diagnostic records.
+
+## How it works and troubleshooting
+
+### Root startup and privilege reduction
+
+- **Enable:** On a rooted device, open Settings, search for “Drop Root privileges”, enable it (off by default), then stop the service and select Root startup. Approve the request in your Root manager
+- **How it works:** The authorized Root starter launches `libmonetsu.so`. Before launching the server, it switches its UID and GID to 2000 (Shell), drops supplementary groups, prevents privilege escalation and checks that no Linux capabilities remain. If the checks fail, startup stops rather than silently running as Root
+- **Important:** Normal Root mode uses UID 0; ADB mode already uses UID 2000. Privilege reduction only affects Root startup, does not root your device, and removes Root-only capabilities. SELinux and Android restrictions still apply. If an operation needs Root, Shell mode cannot provide it
+
+### Shizuku and Dhizuku compatibility
+
+- **How it works:** Once the service starts, it delivers an Android Binder to a compatible client Provider (`.monetsu` or `.shizuku`). It checks the calling app's identity; the user authorizes the client in MonetSU before privileged calls are accepted. Authorization is separate from Shizuku
+- **Enable and use:** Many Shizuku API clients work through the built-in protocol compatibility. If a client checks for the original package name, install the optional Shizuku compatibility plugin in Settings → Compatibility plugins. Start MonetSU and reopen the client to request authorization. The plugin only supplies package recognition; it is not a second Shizuku server. The original app and its same-package plugin cannot coexist
+- **Dhizuku:** Available from 44.26.1224. The optional plugin provides package recognition, but the compatibility service requires MonetSU to already be an Android device/profile owner, the active administrator, and the compatibility service to be enabled. Session-authorized clients can hide, suspend or restore eligible apps only. It is not full Dhizuku API support, does not grant ownership by itself, and does not replace Root or ADB. Read the device-owner removal guidance before configuring ownership; the original Dhizuku and its plugin cannot coexist
+
+### Supported core APIs
+
+The native `MonetSU` API and Shizuku-compatible Binder protocol expose the following capabilities (server API 13, patch 6). See [native API source](api/api/src/main/java/com/monetcarlos/monetsu/MonetSU.java) and the developer integration guide below
+
+| API | Purpose |
+| --- | --- |
+| `pingBinder()`, `getVersion()`, `getServerPatchVersion()`, `getUid()` | Connection, version and service identity |
+| `addBinderReceivedListenerSticky()`, `addBinderDeadListener()` | Connection and disconnection callbacks |
+| `checkSelfPermission()`, `requestPermission()`, `shouldShowRequestPermissionRationale()`, `addRequestPermissionResultListener()` | User authorization and result handling |
+| `bindUserService()`, `peekUserService()`, `unbindUserService()` | Manage a client UserService |
+| `transactRemote()`, `MonetSUBinderWrapper`, `checkRemotePermission()` | Authorized system Binder calls and service permission checks |
+
+The old `newProcess()` endpoint remains for legacy protocol compatibility, but the method is private in the native SDK. Use the public UserService interfaces for new integrations. Receiving a Binder is not permission; check authorization and handle denial, expiry and disconnects. Device policy, service identity and Android version determine which system calls actually work
+
+### Offline startup, boot and recovery
+
+- Offline startup prepares an authorized local helper after successful wireless startup. It can restart the service without Wi-Fi in the same boot session while the helper remains available. It does not bypass initial ADB pairing, and restarting the device or upgrading the app may invalidate it
+- Boot startup with wireless debugging or warm-up needs first unlock, Wi-Fi and existing pairing. Root mode needs an existing Root grant. Authenticated TCP boot reconnects only to a previously authorized local listener retained by Android; it does not open a new listener. Traditional non-TLS TCP is optional and may expose an ADB port to the network
+- Automatic recovery and process monitoring retry unexpected service failures up to three times. Manual stops pause recovery. Manufacturer background restrictions and system force-stop can prevent recovery
+
+### Common problems
+
+- **Client says service not running:** Check MonetSU's home status, reopen the client and request authorization; install the appropriate compatibility plugin only if needed. Check whether another manager is competing for the same client and whether the client uses a different API
+- **Wireless/Root startup fails:** Check Android wireless debugging, pairing, local network access (Android 17+), or the Root manager's approval. If offline startup is unavailable, start once again through authorized wireless debugging; if using a computer, copy the current startup command from MonetSU
+- **Authorization dialog absent or operation fails:** Check the app's authorization status, manual-authorization-only mode and service identity. Do not disable system security to force a grant. For recurring failures, use System Logs → startup and recovery diagnostics, and include MonetSU version, Android version, device brand, startup mode and relevant errors when reporting an issue
 
 ## Developer Guide: MonetSU Authorization
 

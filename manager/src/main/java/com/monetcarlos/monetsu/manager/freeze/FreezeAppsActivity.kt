@@ -14,13 +14,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -58,7 +58,10 @@ class FreezeAppsActivity : SubpageActivity() {
         super.onCreate(savedInstanceState)
         MonetSU.addBinderReceivedListenerSticky(connected)
         MonetSU.addBinderDeadListener(disconnected)
-        showSubpage { FreezePage() }
+        showSubpage {
+            ShakeGuide(lifecycle, R.string.ms_freeze_apps, R.string.ms_freeze_home_detail)
+            FreezePage()
+        }
     }
 
     override fun onDestroy() {
@@ -143,7 +146,7 @@ class FreezeAppsActivity : SubpageActivity() {
                             Spacer(Modifier.width(14.dp))
                             Label(stringResource(R.string.ms_freeze_apps), 26, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             if (liveBinder != null && !working) {
-                                RefreshIconButton { refresh++ }
+                                RefreshIconButton { if (!loading) refresh++ }
                             }
                         }
                     }
@@ -151,7 +154,7 @@ class FreezeAppsActivity : SubpageActivity() {
                         item { Label(stringResource(if (liveBinder == null) R.string.ms_stopped else checkNotNull(error)), 15, muted()) }
                     } else {
                         item {
-                            FreezeInput(search, stringResource(R.string.ms_search_apps), keyboard = KeyboardType.Text) {
+                            AppSearchField(search) {
                                 search = it
                                 selected = emptySet()
                             }
@@ -173,16 +176,20 @@ class FreezeAppsActivity : SubpageActivity() {
                                 ) { showStatusFilter = true }
                             }
                         }
-                        if (working || loading || visible.isEmpty()) {
+                        if (working || loading) {
                             item {
-                                Label(stringResource(if (working || loading) R.string.ms_freeze_working else R.string.ms_search_empty), 15, muted())
+                                AppListProgress(message = if (working) R.string.ms_freeze_working else R.string.ms_loading_apps)
+                            }
+                        } else if (visible.isEmpty()) {
+                            item {
+                                Label(stringResource(R.string.ms_search_empty), 15, muted())
                             }
                         }
                         if (!loading) items(visible, key = { it.pkg }) { app ->
                             val checked = app.pkg in selected
                             Block {
                                 Row(
-                                    Modifier.fillMaxWidth().toggleable(
+                                    Modifier.fillMaxWidth().clip(cardShape).toggleable(
                                         checked, enabled = app.selectable && !working, role = Role.Checkbox,
                                     ) { checkedNow ->
                                         selected = if (checkedNow) selected + app.pkg else selected - app.pkg
@@ -190,6 +197,7 @@ class FreezeAppsActivity : SubpageActivity() {
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
+                                    AppRowIcon(app.info, accent())
                                     Column(Modifier.weight(1f)) {
                                         Label(app.name, 17, weight = FontWeight.Medium)
                                         Label(app.pkg, 12, muted())
@@ -209,7 +217,7 @@ class FreezeAppsActivity : SubpageActivity() {
                         stringResource(if (freeze) R.string.ms_freeze_selected else R.string.ms_thaw_selected, targets.size),
                         Modifier.fillMaxWidth().padding(bottom = bottom), primary = !freeze, danger = freeze,
                     ) {
-                        if (freeze) pending = targets else change(targets, false)
+                        if (freeze) pending = targets else identity.run { change(targets, false) }
                     }
                 }
             }
@@ -221,7 +229,6 @@ class FreezeAppsActivity : SubpageActivity() {
                         Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(15.dp),
                     ) {
-                        Label(stringResource(R.string.ms_freeze_status), 22, weight = FontWeight.Bold)
                         ChoiceOptions(Status.entries, status, { stringResource(it.label) }) { option ->
                             if (option != status) {
                                 status = option
@@ -235,7 +242,9 @@ class FreezeAppsActivity : SubpageActivity() {
             }
         }
         pending?.let { targetsToFreeze ->
-            FreezeConfirmation(targetsToFreeze, onDismiss = { pending = null }) { change(targetsToFreeze, true) }
+            FreezeConfirmation(targetsToFreeze, onDismiss = { pending = null }) {
+                identity.run { change(targetsToFreeze, true) }
+            }
         }
     }
 }
@@ -261,17 +270,17 @@ private fun FreezeSelectionIndicator(checked: Boolean) {
 }
 
 @Composable
-private fun FreezeInput(value: String, hint: String, keyboard: KeyboardType, onValueChange: (String) -> Unit) {
+private fun FreezeCodeInput(value: String, onValueChange: (String) -> Unit) {
     BasicTextField(
         value, onValueChange,
-        Modifier.fillMaxWidth().background(paper(), RoundedCornerShape(14.dp)).padding(14.dp),
+        Modifier.fillMaxWidth().dialogInputSurface().padding(14.dp),
         textStyle = TextStyle(color = ink(), fontSize = 16.sp),
         cursorBrush = SolidColor(accent()),
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         decorationBox = { input ->
             Box {
-                if (value.isEmpty()) Label(hint, 15, muted())
+                if (value.isEmpty()) Label(stringResource(R.string.ms_freeze_code_input), 15, muted())
                 input()
             }
         },
@@ -290,7 +299,7 @@ private fun FreezeConfirmation(apps: List<FreezeApp>, onDismiss: () -> Unit, onC
                     apps.forEach { Label(it.name, 14, muted()) }
                 }
                 Label(stringResource(R.string.ms_freeze_code, code), 15)
-                FreezeInput(input, stringResource(R.string.ms_freeze_code_input), KeyboardType.Number) {
+                FreezeCodeInput(input) {
                     input = it.mapNotNull(Char::digitToIntOrNull).take(4).joinToString("")
                 }
                 if (input == code) {

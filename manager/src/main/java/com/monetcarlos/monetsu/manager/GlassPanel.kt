@@ -26,6 +26,7 @@ internal fun GlassPanel(
     val surface = paper()
     val tint = surface.copy(alpha = when {
         opaque -> 1f
+        android.os.Build.VERSION.SDK_INT < 37 -> .96f
         alert -> if (dark) .76f else .73f
         dark -> .69f
         else -> .56f

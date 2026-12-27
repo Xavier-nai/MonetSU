@@ -26,7 +26,8 @@ subprojects {
 
 apply from: 'api/manifest.gradle'
 ext {
-    // Reserve two digits each for minor, patch and revision.
-    versionCode = 38000002
-    versionName = '38.0.0-2'
+    versionCode = 46261227
+    versionName = '46.26.1227'
 }
+
+apply from: 'gradle/version-policy.gradle'

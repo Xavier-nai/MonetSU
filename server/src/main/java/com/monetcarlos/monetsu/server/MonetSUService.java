@@ -15,12 +15,15 @@ import static com.monetcarlos.monetsu.MonetSUApiConstants.REQUEST_PERMISSION_REP
 import static com.monetcarlos.monetsu.server.ServerConstants.MANAGER_APPLICATION_ID;
 import static com.monetcarlos.monetsu.server.ServerConstants.PERMISSION;
 
+import android.Manifest;
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.Context;
 import android.content.IContentProvider;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
 import android.content.pm.UserInfo;
 import android.ddm.DdmHandleAppName;
 import android.os.Binder;
@@ -92,7 +95,10 @@ public class MonetSUService extends Service<MonetSUUserServiceManager, MonetSUCl
     private final MonetSUClientManager clientManager;
     private final MonetSUConfigManager configManager;
     private final int managerAppId;
+    private final MainLooperWatchdog watchdog = new MainLooperWatchdog(mainHandler);
     private final AuthorizationDiagnostics authorizationDiagnostics = new AuthorizationDiagnostics();
+    // Stable only for this live server, unlike a PID that Android may reuse.
+    private final String startupSession = java.util.UUID.randomUUID().toString();
 
     public MonetSUService() {
         super();
@@ -117,18 +123,23 @@ public class MonetSUService extends Service<MonetSUUserServiceManager, MonetSUCl
         configManager = getConfigManager();
         clientManager = getClientManager();
 
-        ApkChangedObservers.start(ai.sourceDir, () -> {
-            if (getManagerApplicationInfo() == null) {
+        final String installedApk = ai.sourceDir;
+        ApkChangedObservers.start(installedApk, () -> {
+            ApplicationInfo manager = getManagerApplicationInfo();
+            if (manager == null) {
                 LOGGER.w("manager app is uninstalled in user 0, exiting...");
                 System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
+            } else if (!installedApk.equals(manager.sourceDir)) {
+                LOGGER.i("manager APK was replaced, exiting old service");
+                System.exit(0);
             }
         });
 
         BinderSender.register(this);
 
         mainHandler.post(() -> {
-            sendBinderToClient();
             sendBinderToManager();
+            sendBinderToClient();
         });
     }
 
@@ -259,6 +270,10 @@ public class MonetSUService extends Service<MonetSUUserServiceManager, MonetSUCl
 
     @Override
     public void showPermissionConfirmation(int requestCode, @NonNull ClientRecord clientRecord, int callingUid, int callingPid, int userId) {
+        if (configManager.isAllowlistOnly()) {
+            clientRecord.dispatchRequestPermissionResult(requestCode, false);
+            return;
+        }
         ApplicationInfo ai = PackageManagerApis.getApplicationInfoNoThrow(clientRecord.packageName, 0, userId);
         if (ai == null) {
             return;
@@ -297,6 +312,12 @@ public class MonetSUService extends Service<MonetSUUserServiceManager, MonetSUCl
         }
 
         boolean allowed = data.getBoolean(REQUEST_PERMISSION_REPLY_ALLOWED);
+        if (allowed && configManager.isAllowlistOnly()) {
+            for (ClientRecord record : clientManager.findClients(requestUid)) {
+                if (record.pid == requestPid) record.dispatchRequestPermissionResult(requestCode, record.allowed);
+            }
+            return;
+        }
         boolean onetime = data.getBoolean(REQUEST_PERMISSION_REPLY_IS_ONETIME);
         RuntimeLog.add("Authorization " + (allowed ? "allowed" : "denied") + " for UID " + requestUid
                 + (onetime ? " (session)" : ""));
@@ -416,16 +437,31 @@ public class MonetSUService extends Service<MonetSUUserServiceManager, MonetSUCl
         return userId == -1 ? UserManagerApis.getUserIdsNoThrow() : List.of(userId);
     }
 
-    private static ParcelableListSlice<PackageInfo> getInstalledApplications(int userId) {
+    private static ParcelableListSlice<PackageInfo> getInstalledApplications(int userId, boolean requestedPermissions) {
         List<PackageInfo> packages = new ArrayList<>();
         for (int user : applicationUsers(userId)) {
-            packages.addAll(ClientPackages.read(0, user));
+            packages.addAll(ClientPackages.read(requestedPermissions ? PackageManager.GET_PERMISSIONS : 0, user));
         }
         return new ParcelableListSlice<>(packages);
     }
 
     @Override
     public boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws RemoteException {
+        if (code == ServerConstants.BINDER_TRANSACTION_ALLOWLIST_ONLY) {
+            enforceManagerPermission("allowlistOnly");
+            data.enforceInterface(MonetSUApiConstants.BINDER_DESCRIPTOR);
+            if (data.dataAvail() >= 4) configManager.setAllowlistOnly(data.readBoolean());
+            reply.writeNoException();
+            reply.writeBoolean(configManager.isAllowlistOnly());
+            return true;
+        }
+        if (code == ServerConstants.BINDER_TRANSACTION_SET_WATCHDOG) {
+            enforceManagerPermission("setWatchdog");
+            data.enforceInterface(MonetSUApiConstants.BINDER_DESCRIPTOR);
+            watchdog.setEnabled(data.readBoolean());
+            reply.writeNoException();
+            return true;
+        }
         //LOGGER.d("transact: code=%d, calling uid=%d", code, Binder.getCallingUid());
         if (code == ServerConstants.BINDER_TRANSACTION_FREEZE_APPS ||
                 code == ServerConstants.BINDER_TRANSACTION_SET_APP_FROZEN) {
@@ -468,6 +504,95 @@ public class MonetSUService extends Service<MonetSUUserServiceManager, MonetSUCl
             reply.writeLong(events.requestedAt());
             return true;
         }
+        if (code == ServerConstants.BINDER_TRANSACTION_ACCESSIBILITY_TARGET_POLICY) {
+            enforceManagerPermission("getAccessibilityTargetPolicy");
+            data.enforceInterface(MonetSUApiConstants.BINDER_DESCRIPTOR);
+            int uid = data.readInt();
+            String packageName = data.readString();
+            int userId = UserHandleCompat.getUserId(Binder.getCallingUid());
+            AccessibilityServiceInfo targetInfo = data.dataAvail() > 0
+                    ? data.readTypedObject(AccessibilityServiceInfo.CREATOR) : null;
+            int policy = -1; // unavailable/unknown
+            if (packageName != null && UserHandleCompat.getUserId(uid) == userId
+                    && PackageManagerApis.getPackagesForUidNoThrow(uid).contains(packageName)) {
+                long identity = Binder.clearCallingIdentity();
+                try {
+                    // Use Android's own read-only check for device policies
+                    // and Enhanced Confirmation Mode. Never change either.
+                    android.os.IBinder access = ServiceManager.getService("accessibility");
+                    Class<?> iface = Class.forName("android.view.accessibility.IAccessibilityManager");
+                    Class<?> stub = Class.forName("android.view.accessibility.IAccessibilityManager$Stub");
+                    Object service = stub.getMethod("asInterface", android.os.IBinder.class).invoke(null, access);
+                    Object allowed;
+                    try {
+                        // Android 13–16 package-based policy API.
+                        allowed = iface.getMethod("isAccessibilityTargetAllowed", String.class,
+                                int.class, int.class).invoke(service, packageName, uid, userId);
+                    } catch (NoSuchMethodException unavailable) {
+                        // Android 17 uses the concrete service. Verify the
+                        // component against the actual installed package before
+                        // passing it to the platform's read-only policy check.
+                        ServiceInfo supplied = targetInfo == null || targetInfo.getResolveInfo() == null
+                                ? null : targetInfo.getResolveInfo().serviceInfo;
+                        PackageInfo installed = PackageManagerApis.getPackageInfoNoThrow(packageName,
+                                PackageManager.GET_SERVICES, userId);
+                        boolean verified = supplied != null && supplied.applicationInfo != null
+                                && supplied.applicationInfo.uid == uid && packageName.equals(supplied.packageName)
+                                && Manifest.permission.BIND_ACCESSIBILITY_SERVICE.equals(supplied.permission)
+                                && installed != null && installed.applicationInfo != null
+                                && installed.applicationInfo.uid == uid && installed.services != null
+                                && java.util.Arrays.stream(installed.services).anyMatch(candidate ->
+                                        packageName.equals(candidate.packageName)
+                                        && Objects.equals(supplied.name, candidate.name)
+                                        && Manifest.permission.BIND_ACCESSIBILITY_SERVICE.equals(candidate.permission));
+                        allowed = verified
+                                ? iface.getMethod("isAccessibilityServiceTargetAllowed",
+                                        AccessibilityServiceInfo.class, int.class)
+                                        .invoke(service, targetInfo, userId)
+                                : null;
+                    }
+                    if (allowed instanceof Boolean value) policy = value ? 1 : 0;
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                    LOGGER.w(error, "Accessibility target policy unavailable");
+                } finally {
+                    Binder.restoreCallingIdentity(identity);
+                }
+            }
+            reply.writeNoException();
+            reply.writeInt(policy);
+            return true;
+        }
+        if (code == ServerConstants.BINDER_TRANSACTION_RECONNECT_AUTHORIZED_APP) {
+            enforceManagerPermission("reconnectAuthorizedApp");
+            data.enforceInterface(MonetSUApiConstants.BINDER_DESCRIPTOR);
+            int uid = data.readInt();
+            String packageName = data.readString();
+            int userId = UserHandleCompat.getUserId(Binder.getCallingUid());
+            boolean requested = false;
+            if (packageName != null && UserHandleCompat.getUserId(uid) == userId
+                    && PackageManagerApis.getPackagesForUidNoThrow(uid).contains(packageName)
+                    && (getFlagsForUid(uid, MonetSUConfigManager.MASK_PERMISSION | ServerConstants.FLAG_SESSION_ALLOWED)
+                        & (MonetSUConfigManager.FLAG_ALLOWED | ServerConstants.FLAG_SESSION_ALLOWED)) != 0) {
+                PackageInfo info = PackageManagerApis.getPackageInfoNoThrow(packageName,
+                        PackageManager.GET_PERMISSIONS | PackageManager.GET_PROVIDERS, userId);
+                if (info != null && info.applicationInfo != null && info.applicationInfo.uid == uid
+                        && info.requestedPermissions != null && ArraysKt.contains(info.requestedPermissions, PERMISSION)
+                        && (ClientProvider.MONETSU.isDeclaredBy(info) || ClientProvider.SHIZUKU.isDeclaredBy(info))) {
+                    long identity = Binder.clearCallingIdentity();
+                    try {
+                        // A retry sends only the existing service Binder, does
+                        // not grant permissions or force-stop the running client.
+                        sendBinderToUserApp(this, packageName, userId, false);
+                        requested = true;
+                    } finally {
+                        Binder.restoreCallingIdentity(identity);
+                    }
+                }
+            }
+            reply.writeNoException();
+            reply.writeBoolean(requested);
+            return true;
+        }
         if (code == ServerConstants.BINDER_TRANSACTION_START_SCENE_ADB ||
                 code == ServerConstants.BINDER_TRANSACTION_START_ADB_APP) {
             enforceManagerPermission("startAdbApp");
@@ -506,6 +631,8 @@ public class MonetSUService extends Service<MonetSUUserServiceManager, MonetSUCl
             data.enforceInterface(MonetSUApiConstants.BINDER_DESCRIPTOR);
             reply.writeNoException();
             reply.writeBoolean(rootDropped);
+            reply.writeInt(OsUtils.getPid());
+            reply.writeString(startupSession);
             return true;
         }
         if (code == ServerConstants.BINDER_TRANSACTION_RUNTIME_LOG ||
@@ -544,7 +671,7 @@ public class MonetSUService extends Service<MonetSUUserServiceManager, MonetSUCl
             int userId = data.readInt();
             ParcelableListSlice<PackageInfo> result =
                     code == ServerConstants.BINDER_TRANSACTION_getApplications
-                            ? getApplications(userId) : getInstalledApplications(userId);
+                            ? getApplications(userId) : getInstalledApplications(userId, data.dataAvail() >= 4 && data.readBoolean());
             reply.writeNoException();
             result.writeToParcel(reply, android.os.Parcelable.PARCELABLE_WRITE_RETURN_VALUE);
             return true;

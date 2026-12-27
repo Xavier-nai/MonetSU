@@ -9,7 +9,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.monetcarlos.monetsu.manager.Action
@@ -75,7 +74,6 @@ internal fun ClearLogDialog(onDismiss: () -> Unit, onClear: () -> Unit) {
                 Modifier.verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Label(stringResource(R.string.ms_clear_logs_title), 20, weight = FontWeight.SemiBold)
                 Label(stringResource(R.string.ms_clear_logs_detail), 15)
                 Action(stringResource(R.string.ms_clear_logs), Modifier.fillMaxWidth(), danger = true) {
                     motion.closeThen(onClear)

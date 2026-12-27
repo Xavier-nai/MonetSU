@@ -48,6 +48,7 @@ internal fun LiquidToggle(
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     label: String,
+    optimistic: Boolean = true,
 ) {
     val dark = isSystemInDarkTheme()
     val accentColor = if (dark) Color(0xFF30D158) else Color(0xFF34C759)
@@ -111,7 +112,8 @@ internal fun LiquidToggle(
                     onDragStopped = {
                         dragging = false
                         val selected = fraction >= .5f
-                        animation.animateToValue(if (selected) 1f else 0f)
+                        if (optimistic) animation.animateToValue(if (selected) 1f else 0f)
+                        else animation.animateToValue(target)
                         onCheckedChange(selected)
                     },
                 )

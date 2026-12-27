@@ -34,13 +34,15 @@ object AuthorizationManager {
 
     private fun readPackages(
         transaction: Int,
-        binder: IBinder = checkNotNull(MonetSU.getBinder()) { "MonetSU is disconnected" }
+        binder: IBinder = checkNotNull(MonetSU.getBinder()) { "MonetSU is disconnected" },
+        requestedPermissions: Boolean = false
     ): List<PackageInfo>? {
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         return try {
             data.writeInterfaceToken(MonetSUApiConstants.BINDER_DESCRIPTOR)
             data.writeInt(-1)
+            if (requestedPermissions) data.writeBoolean(true)
             if (!binder.transact(transaction, data, reply, 0)) return null
             reply.readException()
             @Suppress("UNCHECKED_CAST")
@@ -54,9 +56,25 @@ object AuthorizationManager {
     fun getPackages(): List<PackageInfo> =
         checkNotNull(readPackages(ServerConstants.BINDER_TRANSACTION_getApplications))
 
-    internal fun getInstalledPackages(): List<PackageInfo> =
-        readPackages(ServerConstants.BINDER_TRANSACTION_GET_INSTALLED_APPLICATIONS)
+    internal fun getInstalledPackages(requestedPermissions: Boolean = false): List<PackageInfo> =
+        readPackages(ServerConstants.BINDER_TRANSACTION_GET_INSTALLED_APPLICATIONS, requestedPermissions = requestedPermissions)
             ?: throw AppInventoryUnavailable()
+
+    internal fun allowlistOnly(enabled: Boolean? = null): Boolean? {
+        val binder = MonetSU.getBinder() ?: return null
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        return try {
+            data.writeInterfaceToken(MonetSUApiConstants.BINDER_DESCRIPTOR)
+            enabled?.let(data::writeBoolean)
+            if (!binder.transact(ServerConstants.BINDER_TRANSACTION_ALLOWLIST_ONLY, data, reply, 0)) return null
+            reply.readException()
+            reply.readBoolean()
+        } finally {
+            reply.recycle()
+            data.recycle()
+        }
+    }
 
     internal fun status(uid: Int): AppPermission =
         permissionFrom(MonetSU.getFlagsForUid(uid, MASK_PERMISSION or ServerConstants.FLAG_SESSION_ALLOWED))
@@ -81,6 +99,23 @@ object AuthorizationManager {
             if (!reply.readBoolean()) throw PackageManager.NameNotFoundException(packageName)
             val flags = reply.readInt()
             AppAuthorizationDiagnostics(permissionFrom(flags), flags and FLAG_DENIED != 0, reply.readLong(), reply.readLong())
+        } finally {
+            reply.recycle()
+            data.recycle()
+        }
+    }
+
+    internal fun reconnect(uid: Int, packageName: String): Boolean {
+        val binder = MonetSU.getBinder() ?: return false
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        return try {
+            data.writeInterfaceToken(MonetSUApiConstants.BINDER_DESCRIPTOR)
+            data.writeInt(uid)
+            data.writeString(packageName)
+            if (!binder.transact(ServerConstants.BINDER_TRANSACTION_RECONNECT_AUTHORIZED_APP, data, reply, 0)) return false
+            reply.readException()
+            reply.readBoolean()
         } finally {
             reply.recycle()
             data.recycle()

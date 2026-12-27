@@ -9,6 +9,7 @@ import java.io.File
 import java.io.InputStream
 import java.util.Properties
 import java.util.zip.ZipFile
+import java.nio.file.Files
 
 internal class AdbModuleStore(private val context: Context) {
     data class Module(
@@ -17,7 +18,7 @@ internal class AdbModuleStore(private val context: Context) {
         val author: String,
         val description: String,
         val version: String,
-        val entry: String?,
+        val entries: List<ModuleEntry>,
     )
 
     private val directory = File(context.filesDir, "adb-module-zips").apply { mkdirs() }
@@ -47,7 +48,7 @@ internal class AdbModuleStore(private val context: Context) {
             }
             val module = ZipFile(staged).use { archive ->
                 metadata(archive).also { entry ->
-                    entry.entry?.let { path -> archive.readText(path, MAX_SCRIPT_BYTES) }
+                    entry.entries.forEach { script -> archive.readText(script.path, MAX_SCRIPT_BYTES) }
                 }
             }
             val destination = file(module.id)
@@ -58,8 +59,9 @@ internal class AdbModuleStore(private val context: Context) {
         }
     }
 
-    suspend fun script(module: Module): String = withContext(Dispatchers.IO) {
-        ZipFile(file(module.id)).use { archive -> archive.readText(checkNotNull(module.entry), MAX_SCRIPT_BYTES) }
+    suspend fun script(module: Module, entry: ModuleEntry): String = withContext(Dispatchers.IO) {
+        require(entry in module.entries)
+        ZipFile(file(module.id)).use { archive -> archive.readText(entry.path, MAX_SCRIPT_BYTES) }
     }
 
     suspend fun codeFiles(module: Module): List<String> = withContext(Dispatchers.IO) {
@@ -78,6 +80,32 @@ internal class AdbModuleStore(private val context: Context) {
 
     suspend fun uninstall(module: Module): Boolean = withContext(Dispatchers.IO) { file(module.id).delete() }
 
+    fun archives(): List<File> = directory.listFiles { file -> file.isFile && file.extension == "zip" }
+        .orEmpty().sortedBy { it.name }
+
+    fun stageArchive(from: InputStream, name: String): Pair<File, File> {
+        val staged = File.createTempFile("restore-", ".tmp", directory)
+        try {
+            staged.outputStream().use { from.copyBoundedTo(it, MAX_ARCHIVE_BYTES.toLong()) }
+            val module = ZipFile(staged).use { zip ->
+                metadata(zip).also { it.entries.forEach { entry -> zip.readText(entry.path, MAX_SCRIPT_BYTES) } }
+            }
+            val destination = file(module.id)
+            require(destination.name == name)
+            return staged to destination
+        } catch (error: Exception) {
+            staged.delete()
+            throw error
+        }
+    }
+
+    fun restoreArchive(staged: File, destination: File): Boolean = try {
+        Files.move(staged.toPath(), destination.toPath())
+        true
+    } catch (_: java.nio.file.FileAlreadyExistsException) {
+        false
+    }
+
     private fun file(id: String): File {
         require(validId.matches(id))
         return File(directory, "$id.zip")
@@ -95,7 +123,7 @@ internal class AdbModuleStore(private val context: Context) {
         val id = props.getProperty("id", "").trim()
         val name = props.getProperty("name", "").trim().take(120)
         require(validId.matches(id) && name.isNotEmpty())
-        val script = listOf("service.sh", "action.sh").firstOrNull { archive.getEntry(it)?.isDirectory == false }
+        val scripts = ModuleEntry.entries.filter { archive.getEntry(it.path)?.isDirectory == false }
         val version = props.getProperty("version", "").trim().take(48)
         val versionCode = props.getProperty("versionCode", "").trim().take(15)
         return Module(
@@ -108,7 +136,7 @@ internal class AdbModuleStore(private val context: Context) {
                 versionCode.isEmpty() || version == versionCode -> version
                 else -> "$version ($versionCode)"
             },
-            entry = script,
+            entries = scripts,
         )
     }
 

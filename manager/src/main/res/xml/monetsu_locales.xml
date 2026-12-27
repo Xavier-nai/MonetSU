@@ -3,8 +3,13 @@
     <locale android:name="en"/>
     <locale android:name="zh-Hans"/>
     <locale android:name="zh-Hant"/>
+    <locale android:name="bo"/>
     <locale android:name="tr"/>
     <locale android:name="ar"/>
     <locale android:name="id"/>
     <locale android:name="ru"/>
+    <locale android:name="ja"/>
+    <locale android:name="ko"/>
+    <locale android:name="ug"/>
+    <locale android:name="hi"/>
 </locale-config>

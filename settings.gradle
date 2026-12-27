@@ -18,6 +18,10 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        exclusiveContent {
+            forRepository { maven { url = uri(rootDir.toPath().resolve("local-maven").toFile()) } }
+            filter { includeGroup("dev.lumaglass") }
+        }
         google()
         mavenLocal()
         mavenCentral()
@@ -43,7 +47,7 @@ dependencyResolutionManagement {
 }
 
 include ':server', ':starter', ':shell'
-include ':manager', ':shizuku-compat'
+include ':manager', ':shizuku-compat', ':dhizuku-compat'
 include ':common'
 
 def root = "api"

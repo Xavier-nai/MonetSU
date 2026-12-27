@@ -1,5 +1,7 @@
 package com.monetcarlos.monetsu.manager
 
+import android.graphics.RenderEffect
+import android.graphics.RuntimeShader
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
@@ -10,7 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.LayerOutsets
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -46,7 +52,7 @@ private fun rememberLumaDock(): DockLayer {
                     },
                     selectedIndex = tabs.indexOfFirst { it.page == tab }.coerceAtLeast(0),
                     onSelect = { index -> choose(tabs[index].page) },
-                    modifier = Modifier.width(DockSpec.width(tabs.size).dp),
+                    modifier = Modifier.width(DockSpec.width(tabs.size).dp).dockGlassTone(dark, selected),
                     dark = dark,
                     colors = colors.copy(selectedIcon = selected, selectedTitle = selected),
                     selectedIcon = { index, tint ->
@@ -58,3 +64,44 @@ private fun rememberLumaDock(): DockLayer {
         }
     }
 }
+
+// LumaGlass 0.9.0 uses the Clock material, which compresses bright backgrounds
+// and adds a gray floor to black. Correct only the dock, after both lens passes.
+@RequiresApi(33)
+@Composable
+private fun Modifier.dockGlassTone(dark: Boolean, selected: Color): Modifier {
+    val effect = remember(dark, selected) {
+        val shader = RuntimeShader(DockTone).apply {
+            setFloatUniform("dark", if (dark) 1f else 0f)
+            setFloatUniform("accent", selected.red, selected.green, selected.blue)
+        }
+        RenderEffect.createRuntimeShaderEffect(shader, "dock").asComposeRenderEffect()
+    }
+    return graphicsLayer {
+        // Allow the lifted lens, spring overshoot and shadow outside the touch bounds.
+        outsets = LayerOutsets(24.dp)
+        renderEffect = effect
+    }
+}
+
+private const val DockTone = """
+uniform shader dock;
+uniform float dark;
+uniform float3 accent;
+
+half4 main(float2 p) {
+    half4 pixel = dock.eval(p);
+    if (pixel.a < 0.001) return pixel;
+    float3 rgb = pixel.rgb / pixel.a;
+    float y = dot(rgb, float3(0.2126, 0.7152, 0.0722));
+    float chroma = max(rgb.r, max(rgb.g, rgb.b)) - min(rgb.r, min(rgb.g, rgb.b));
+    // Preserve colored icons and dispersion. Keep the resting selection distinct
+    // from the platter and roll off near white to retain the rim highlights.
+    float neutral = 1.0 - smoothstep(0.16, 0.60, chroma);
+    neutral *= smoothstep(0.01, 0.09, distance(rgb, accent));
+    float lift = min(y * (0.82 - 0.64 * y), (1.0 - y) * 0.88);
+    float shade = -0.43 * y * (1.0 - smoothstep(0.0, 0.45, y));
+    rgb += neutral * mix(lift, shade, dark);
+    return half4(clamp(rgb, 0.0, 1.0) * pixel.a, pixel.a);
+}
+"""

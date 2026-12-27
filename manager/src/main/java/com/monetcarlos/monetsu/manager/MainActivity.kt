@@ -32,7 +32,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.pluralStringResource
@@ -572,6 +575,16 @@ class MainActivity : LocalizedActivity() {
 
     @Composable private fun Screen() {
         val detail = detailPage
+        val source = if (detail != null) rememberGraphicsLayer() else null
+        Box(Modifier.fillMaxSize()) {
+            ScreenContent(detail, source)
+            if (detail != null && source != null) key(detail) {
+                CompositionLocalProvider(LocalDialogContent provides true) { Detail(detail, source) }
+            }
+        }
+    }
+
+    @Composable private fun ScreenContent(detail: DetailPage?, source: GraphicsLayer?) {
         val titles = listOf(R.string.app_name, R.string.ms_authorization, R.string.ms_settings,
             R.string.ms_dock_tools, R.string.ms_dock_tools)
         val guides = listOf(R.string.ms_guide_home, R.string.ms_guide_apps, R.string.ms_guide_settings,
@@ -610,7 +623,12 @@ class MainActivity : LocalizedActivity() {
                 }
             }
         }
-        Box(Modifier.fillMaxSize()) {
+        // Only record the underlying page. Including the overlay would feed it back into itself.
+        val capture = if (source == null) Modifier else Modifier.drawWithContent {
+            source.record { this@drawWithContent.drawContent() }
+            drawLayer(source)
+        }
+        Box(Modifier.fillMaxSize().then(capture)) {
             PageUnderlay(taskId) {
                 Box(if (detail == null && !authorizationOpen) Modifier.fillMaxSize()
                     else Modifier.fillMaxSize().semantics { hideFromAccessibility() }) {
@@ -691,9 +709,6 @@ class MainActivity : LocalizedActivity() {
                         AuthorizationPage(lists[1])
                     }
                 }
-            }
-            if (detail != null) key(detail) {
-                CompositionLocalProvider(LocalDialogContent provides true) { Detail(detail) }
             }
             if (tab == DockTab.TOOLS.page && toolTab == 3 && detail == null) tools.ModuleDetails(shellAvailable)
         }
@@ -2418,7 +2433,7 @@ class MainActivity : LocalizedActivity() {
         catch(e:ActivityNotFoundException) { toast(getString(R.string.ms_enable_developer)) }
     }
 
-    @Composable private fun Detail(page: DetailPage) {
+    @Composable private fun Detail(page: DetailPage, source: GraphicsLayer) {
         val current = page.sheet
         val document = page.document
         val close = page.back::close
@@ -2428,6 +2443,7 @@ class MainActivity : LocalizedActivity() {
                 Modifier.systemBarsPadding().imePadding()
                     .padding(horizontal = 18.dp, vertical = 12.dp)
                     .widthIn(max = 480.dp).fillMaxWidth().blockTouches(),
+                source = source,
                 alert = when (current) {
                     Sheet.LICENSES, Sheet.ABOUT, Sheet.UPDATES, Sheet.AUTHORIZATION_DIAGNOSTICS -> false
                     else -> true

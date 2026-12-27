@@ -29,7 +29,7 @@
 
 <p align="center">
   <a href="https://github.com/monetcarlos2026/MonetSU/releases"><img src="https://img.shields.io/github/v/release/monetcarlos2026/MonetSU?label=GitHub&amp;labelColor=343e50&amp;color=1855a5&amp;style=flat" height="26" alt="GitHub Releases"></a>
-  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgitee.com%2Fapi%2Fv5%2Frepos%2Fmonetcarlos%2Fmonetsu%2Freleases%2Flatest&amp;query=%24.tag_name&amp;label=Gitee&amp;labelColor=343e50&amp;color=aa403d&amp;style=flat" height="26" alt="Gitee Releases"></a>
+  <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="docs/badges/download-gitee.svg" height="26" alt="Gitee Releases"></a>
 </p>
 
 ## О проекте

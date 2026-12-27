@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安全漏洞私密报告 / Private vulnerability reporting
+    url: https://github.com/monetcarlos2026/MonetSU/security/advisories/new
+    about: 请不要公开安全漏洞利用细节 / Report vulnerabilities privately instead of posting exploit details.
+  - name: 使用指南与常见问题 / Documentation and FAQ
+    url: https://github.com/monetcarlos2026/MonetSU/wiki/FAQ
+    about: 先查看常见问题与排查建议 / Read the FAQ and troubleshooting guidance first.

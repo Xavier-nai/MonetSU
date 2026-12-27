@@ -36,7 +36,7 @@
 >
 > MonetSU’yu yalnızca size ait veya yasal olarak yetkilendirildiğiniz cihazlarda ve ortamlarda, yürürlükteki yasalara uygun kullanın. ADB / Root ayrıcalıkları, üçüncü taraf uygulamalar ve eklentiler güvenlik riski taşır; izin verirken dikkatli olun ve önemli verileri yedekleyin. Proje yasa dışı kullanımı desteklemez; yazılım geçerli açık kaynak lisansları kapsamında sunulur. Yasal olarak hariç tutulamayan sorumluluklar saklıdır. [Sorumluluk ve Güvenlik Bildirimi (English)](DISCLAIMER.en.md) · [简体中文](DISCLAIMER.md).
 >
-> [Güvenlik Politikası](SECURITY.md) · [Güvenlik Önerileri](docs/security-recommendations.md)
+> [Güvenlik Politikası](SECURITY.md) · [Güvenlik Önerileri](docs/security-recommendations.md) · [Gizlilik Bildirimi](PRIVACY.md)
 
 ## Genel Bakış
 

@@ -283,6 +283,10 @@ JDK 21、Android SDK 36 および 37、Build Tools 36.0.0、NDK 29.0.14206865、
 
 リリースに Shizuku 互換プラグインを同梱するには、ビルド前に環境変数 `MONETSU_SIGNING_STORE`、`MONETSU_SIGNING_PASSWORD`、`MONETSU_SIGNING_ALIAS`（既定値：`monetcarlos`）を指定します。アプリとプラグインには同じ署名証明書を使用する必要があります
 
+## コントリビューション
+
+ぜひ [本プロジェクトを Fork](https://github.com/monetcarlos2026/MonetSU/fork) し、ご自身のブランチで新機能の追加、既存機能の改善、不具合の修正、端末への対応、ドキュメントや翻訳の改善にご協力ください。変更とテストが完了したら、変更内容とテスト結果を添えて公式リポジトリに [Pull Request（PR）を送信](https://github.com/monetcarlos2026/MonetSU/pulls) してください。一緒に MonetSU をより良いものにしていきましょう
+
 ## ソースとライセンス
 
 MonetSU は MonetCarlos が保守しており、ソースコードは [MonetSU 公式 GitHub リポジトリ](https://github.com/monetcarlos2026/MonetSU) で公開されています。ソースコードや APK を再配布する際には適用されるライセンスに従い、配布物に関連する [NOTICE](NOTICE) 内の帰属表示と出典情報を保持してください

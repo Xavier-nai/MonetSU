@@ -283,6 +283,10 @@ APK tanpa tanda tangan berada di `manager/build/outputs/apk/release/`. Tandatang
 
 Untuk menyertakan plugin kompatibilitas Shizuku dalam rilis, sediakan variabel lingkungan `MONETSU_SIGNING_STORE`, `MONETSU_SIGNING_PASSWORD`, dan `MONETSU_SIGNING_ALIAS` (bawaan: `monetcarlos`) sebelum melakukan build. Aplikasi dan plugin harus menggunakan sertifikat penandatanganan yang sama.
 
+## Berkontribusi
+
+Semua orang dipersilakan [melakukan fork proyek ini](https://github.com/monetcarlos2026/MonetSU/fork) dan menambahkan fitur, menyempurnakan fungsi yang ada, memperbaiki bug, meningkatkan kompatibilitas perangkat, atau memperbaiki dokumentasi dan terjemahan di cabang masing-masing. Setelah menyelesaikan dan menguji perubahan, silakan [kirim Pull Request (PR)](https://github.com/monetcarlos2026/MonetSU/pulls) ke repositori resmi dengan penjelasan perubahan dan hasil pengujian. Mari kita buat MonetSU lebih baik bersama-sama.
+
 ## Sumber dan Lisensi
 
 MonetSU dipelihara oleh MonetCarlos, dan kode sumbernya dipublikasikan dalam [repositori GitHub resmi MonetSU](https://github.com/monetcarlos2026/MonetSU). Ketika mendistribusikan ulang kode sumber atau APK, pertahankan atribusi dan informasi sumber dalam [NOTICE](NOTICE) yang relevan dengan materi yang didistribusikan, sesuai lisensi yang berlaku.

@@ -283,6 +283,10 @@ JDK 21, Android SDK 36 ve 37, Build Tools 36.0.0, NDK 29.0.14206865 ve CMake 3.3
 
 Shizuku uyumluluk eklentisini sürüme dâhil etmek için derlemeden önce `MONETSU_SIGNING_STORE`, `MONETSU_SIGNING_PASSWORD` ve `MONETSU_SIGNING_ALIAS` (varsayılan: `monetcarlos`) ortam değişkenlerini sağlayın. Uygulama ve eklentiler aynı imzalama sertifikasını kullanmalıdır.
 
+## Katkıda Bulunma
+
+Herkesi [projeyi fork etmeye](https://github.com/monetcarlos2026/MonetSU/fork), kendi dalında yeni özellikler eklemeye, mevcut işlevleri geliştirmeye, hataları düzeltmeye, cihaz uyumluluğunu iyileştirmeye veya belgeler ve çevirilere katkıda bulunmaya davet ediyoruz. Değişikliklerinizi tamamlayıp test ettikten sonra resmî depoya [Pull Request (PR) gönderin](https://github.com/monetcarlos2026/MonetSU/pulls) ve değişiklikleri ve test sonuçlarını açıklayın. MonetSU’yu birlikte daha iyi hale getirelim.
+
 ## Kaynaklar ve Lisanslama
 
 MonetSU'nun bakımı MonetCarlos tarafından yapılır ve kaynak kodu [resmî MonetSU GitHub deposunda](https://github.com/monetcarlos2026/MonetSU) yayımlanır. Kaynak kodunu veya APK'ları yeniden dağıtırken geçerli lisanslara uygun biçimde, dağıtılan materyalle ilgili [NOTICE](NOTICE) dosyasındaki atıfları ve kaynak bilgilerini koruyun.

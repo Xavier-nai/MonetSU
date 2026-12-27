@@ -283,6 +283,10 @@ JDK 21, Android SDK 36 및 37, Build Tools 36.0.0, NDK 29.0.14206865, CMake 3.31
 
 릴리스에 Shizuku 호환 플러그인을 포함하려면 빌드 전에 환경 변수 `MONETSU_SIGNING_STORE`, `MONETSU_SIGNING_PASSWORD`, `MONETSU_SIGNING_ALIAS`(기본값: `monetcarlos`)를 지정하세요. 앱과 플러그인은 동일한 서명 인증서를 사용해야 합니다.
 
+## 기여하기
+
+누구나 [프로젝트를 포크(Fork)](https://github.com/monetcarlos2026/MonetSU/fork) 하여 자신의 브랜치에서 새로운 기능을 추가하고 기존 기능을 개선하거나, 버그 수정, 기기 호환성 개선, 문서 및 번역 개선에 참여할 수 있습니다. 변경 및 테스트를 완료한 뒤 변경 내용과 테스트 결과를 설명하여 공식 저장소에 [Pull Request(PR)를 제출](https://github.com/monetcarlos2026/MonetSU/pulls)해 주세요. 함께 MonetSU를 더 나은 프로젝트로 만들어 갑시다.
+
 ## 출처 및 라이선스
 
 MonetSU는 MonetCarlos가 유지보수하고 있으며 소스 코드는 [공식 MonetSU GitHub 저장소](https://github.com/monetcarlos2026/MonetSU)에 공개됩니다. 소스 코드 또는 APK를 재배포할 때는 적용되는 라이선스에 따라 배포 대상에 해당하는 [NOTICE](NOTICE)의 출처 및 저작자 표기를 유지하세요.

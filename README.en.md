@@ -281,6 +281,10 @@ The unsigned APK is located in `manager/build/outputs/apk/release/`. Sign it loc
 
 To bundle the Shizuku compatibility plugin in a release, provide the environment variables `MONETSU_SIGNING_STORE`, `MONETSU_SIGNING_PASSWORD`, and `MONETSU_SIGNING_ALIAS` (default: `monetcarlos`) before building. The app and plugins must use the same signing certificate.
 
+## Contributing
+
+Everyone is welcome to [fork the project](https://github.com/monetcarlos2026/MonetSU/fork) and add features, refine existing functionality, fix bugs, improve device compatibility, or contribute documentation and translations in their own branch. After making and testing your changes, please [submit a pull request (PR)](https://github.com/monetcarlos2026/MonetSU/pulls) to the official repository and describe the changes and test results. Let’s make MonetSU better together.
+
 ## Sources and Licensing
 
 MonetSU is maintained by MonetCarlos, and its source code is published in the [official MonetSU GitHub repository](https://github.com/monetcarlos2026/MonetSU). When redistributing source code or APKs, retain the attribution and source information in [NOTICE](NOTICE) relevant to the distributed material, in accordance with the applicable licenses.

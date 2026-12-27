@@ -281,6 +281,10 @@ MonetSU 保留 Shizuku 客户端所需的 Binder 接口、序列化类型、参�
 
 要在发行包内附带 Shizuku 兼容插件，构建前通过环境变量提供 `MONETSU_SIGNING_STORE`、`MONETSU_SIGNING_PASSWORD` 和 `MONETSU_SIGNING_ALIAS`（默认 `monetcarlos`）。主程序与插件必须使用同一张签名证书
 
+## 参与贡献
+
+欢迎大家 [Fork 本项目](https://github.com/monetcarlos2026/MonetSU/fork)，在自己的分支中新增功能、完善现有功能、修复问题、适配设备或改进文档与翻译。完成修改并进行测试后，欢迎向官方仓库 [提交 Pull Request（PR）](https://github.com/monetcarlos2026/MonetSU/pulls)，说明改动内容和测试结果，一起将 MonetSU 做得更好
+
 ## 来源与许可
 
 MonetSU 由 MonetCarlos 维护，源码发布于 [MonetSU 官方 GitHub 仓库](https://github.com/monetcarlos2026/MonetSU)。再分发源码或 APK 时，请按适用许可证保留 [NOTICE](NOTICE) 中与所分发内容有关的署名和来源信息

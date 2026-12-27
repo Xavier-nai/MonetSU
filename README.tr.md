@@ -32,6 +32,10 @@
   <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="docs/badges/download-gitee.svg" height="26" alt="Gitee Sürümleri"></a>
 </p>
 
+> **Önemli güvenlik bildirimi**
+>
+> MonetSU’yu yalnızca size ait veya yasal olarak yetkilendirildiğiniz cihazlarda ve ortamlarda, yürürlükteki yasalara uygun kullanın. ADB / Root ayrıcalıkları, üçüncü taraf uygulamalar ve eklentiler güvenlik riski taşır; izin verirken dikkatli olun ve önemli verileri yedekleyin. Proje yasa dışı kullanımı desteklemez; yazılım geçerli açık kaynak lisansları kapsamında sunulur. Yasal olarak hariç tutulamayan sorumluluklar saklıdır. [Sorumluluk ve Güvenlik Bildirimi (English)](DISCLAIMER.en.md) · [简体中文](DISCLAIMER.md).
+
 ## Genel Bakış
 
 Bu proje **2027** yılı için geliştirilmiştir ve geliştirme ile bakım çalışmaları devam etmektedir. İlk resmî sürüm olan [MonetSU 27.0.0](https://github.com/monetcarlos2026/MonetSU/releases/tag/v27.0.0), **21 Aralık 2026** tarihinde yayımlanmıştır. [En güncel sürümü](https://github.com/monetcarlos2026/MonetSU/releases/latest) kullanmanızı öneririz.

@@ -32,6 +32,10 @@
   <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="docs/badges/download-gitee.svg" height="26" alt="Gitee Releases"></a>
 </p>
 
+> **Important safety notice**
+>
+> Use MonetSU only on devices and in environments that you own or have lawful authorization to operate, and comply with applicable law. ADB / Root privileges, third-party apps, and plugins carry security risks; grant access carefully and back up important data. The project does not endorse unlawful use, and the software is provided under its applicable open-source licenses. Liability that cannot lawfully be excluded is unaffected. See the [Disclaimer and Safety Notice](DISCLAIMER.en.md) · [简体中文](DISCLAIMER.md).
+
 ## Overview
 
 This project was developed for **2027**, with ongoing development and maintenance. The first official release, [MonetSU 27.0.0](https://github.com/monetcarlos2026/MonetSU/releases/tag/v27.0.0), was published on **December 21, 2026**. We recommend using the [latest release](https://github.com/monetcarlos2026/MonetSU/releases/latest).

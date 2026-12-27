@@ -32,6 +32,10 @@
   <a href="https://gitee.com/monetcarlos/monetsu/releases"><img src="docs/badges/download-gitee.svg" height="26" alt="Gitee Releases"></a>
 </p>
 
+> **重要安全提示**
+>
+> 請僅在本人擁有或已取得合法授權的裝置與環境中使用 MonetSU，遵守適用法律。ADB / Root 權限、第三方應用程式及外掛具有安全風險，請謹慎授權並先備份重要資料。專案不支持違法用途，軟體依適用的開放原始碼授權條款提供，依法不得免除的責任不受本說明影響。詳見[免責聲明與安全使用說明](DISCLAIMER.md) · [English](DISCLAIMER.en.md)
+
 ## 專案簡介
 
 本專案面向 **2027 年度** 進行開發與持續維護，首個正式發行版本 [MonetSU 27.0.0](https://github.com/monetcarlos2026/MonetSU/releases/tag/v27.0.0) 於 **2026 年 12 月 21 日** 發布，推薦使用 [最新版本](https://github.com/monetcarlos2026/MonetSU/releases/latest)

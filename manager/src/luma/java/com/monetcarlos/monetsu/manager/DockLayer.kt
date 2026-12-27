@@ -111,8 +111,8 @@ float luma(float3 c) {
 
 half4 main(float2 p) {
     half4 pixel = dock.eval(p);
-    // Leave the original antialiased silhouette and shadow untouched.
-    if (pixel.a < 0.999) return pixel;
+    bool dark = levels.w > levels.z;
+    if (pixel.a < 0.01 || (dark && pixel.a < 0.999)) return pixel;
     float3 rgb = pixel.rgb / pixel.a;
     float chroma = max(rgb.r, max(rgb.g, rgb.b)) - min(rgb.r, min(rgb.g, rgb.b));
     // Estimate how much of the resting lens is present. A raised lens samples
@@ -120,7 +120,6 @@ half4 main(float2 p) {
     float value = luma(rgb);
     // Scrolling a dark card under the dock raises the sampled lens by up to
     // 12 levels. Keep that range on the selected side of the transition.
-    bool dark = levels.w > levels.z;
     float lensMax = levels.y + (dark ? 12.0 : 0.0);
     float lens = 1.0 - smoothstep(lensMax, levels.x, value);
     // Restrict the grade to the two fill ranges. Preserve specular peaks
@@ -142,9 +141,23 @@ half4 main(float2 p) {
         coverage *= smoothstep(3.0, 8.0, low) * (1.0 - smoothstep(3.0, 11.0, rim));
     }
     float correction = mix(levels.z - levels.x, levels.w - levels.y, lens);
-    coverage *= 1.0 - smoothstep(0.16, 0.60, chroma);
-    coverage *= smoothstep(0.01, 0.09, distance(rgb, accent));
-    rgb += coverage * (correction / 255.0);
+    float neutral = (1.0 - smoothstep(0.16, 0.60, chroma)) *
+                    smoothstep(0.01, 0.09, distance(rgb, accent));
+    if (pixel.a >= 0.999) rgb += neutral * coverage * (correction / 255.0);
+
+    // Near-white glass has little headroom. Keep the original specular crest
+    // white and shade its inner falloff instead of flattening both into the fill.
+    if (!dark && value > levels.x) {
+        float2 dy = float2(0.0, probe);
+        float edge = 1.0 - min(dock.eval(p - dy * 1.35).a, dock.eval(p + dy * 1.35).a);
+        float shoulder = 1.0 - min(dock.eval(p - dy * 5.0).a, dock.eval(p + dy * 5.0).a);
+        float excess = value - levels.x;
+        float gloss = smoothstep(0.05, 0.85, edge) * smoothstep(4.0, 20.0, excess);
+        // Only shade the brightened base. The lifted lens already has falloff.
+        float falloff = smoothstep(0.0, 10.0, excess) * (1.0 - smoothstep(12.0, 22.0, excess));
+        rgb -= neutral * shoulder * falloff * (18.0 / 255.0);
+        rgb = mix(rgb, float3(1.0), neutral * gloss);
+    }
     return half4(clamp(rgb, 0.0, 1.0) * pixel.a, pixel.a);
 }
 """

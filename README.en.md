@@ -35,6 +35,8 @@
 > **Important safety notice**
 >
 > Use MonetSU only on devices and in environments that you own or have lawful authorization to operate, and comply with applicable law. ADB / Root privileges, third-party apps, and plugins carry security risks; grant access carefully and back up important data. The project does not endorse unlawful use. Third-party developers and actual actors are independently responsible under applicable law for operations performed by their software after MonetSU authorization. The software is provided under its applicable open-source licenses. Liability that cannot lawfully be excluded is unaffected. See the [Disclaimer and Safety Notice](DISCLAIMER.en.md) · [简体中文](DISCLAIMER.md).
+>
+> [Security Policy](SECURITY.md) · [Security Recommendations](docs/security-recommendations.md)
 
 ## Overview
 
